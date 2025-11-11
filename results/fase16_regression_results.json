@@ -1,0 +1,39 @@
+{
+  "fecha": "2025-11-10T10:40:55.495341",
+  "modelo": "XGBRegressor",
+  "features": 67,
+  "samples": 975,
+  "target": "target_atr_movement",
+  "avg_train_r2": 0.9597561984032937,
+  "avg_test_r2": -2.42227331167287,
+  "avg_test_rmse": 4.63366666464034,
+  "avg_test_mae": 3.835445836014672,
+  "actual_mean_atr": -0.1906029136537003,
+  "actual_std_atr": 3.066537529370728,
+  "pred_mean_atr": 2.5981285572052,
+  "pred_std_atr": 2.538550615310669,
+  "residuo_mean": -2.788731453522504,
+  "residuo_std": 3.8768828436337057,
+  "top_5_features": [
+    {
+      "Feature": "highest_20",
+      "Importance": 0.06842357329352118
+    },
+    {
+      "Feature": "volatility_20",
+      "Importance": 0.047850785957292426
+    },
+    {
+      "Feature": "lowest_10",
+      "Importance": 0.04319786262521893
+    },
+    {
+      "Feature": "ema_20",
+      "Importance": 0.04077844022553434
+    },
+    {
+      "Feature": "roc_20",
+      "Importance": 0.04064286005095723
+    }
+  ]
+}

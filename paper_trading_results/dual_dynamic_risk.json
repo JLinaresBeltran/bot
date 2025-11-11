@@ -1,0 +1,22 @@
+{
+  "timestamp": "2025-11-10T20:22:35.575907",
+  "risk_strategy": "dynamic_by_confidence",
+  "v9v5_risk": 0.05,
+  "v8_risk": 0.025,
+  "initial_capital": 10000,
+  "final_capital": 13083.441159152742,
+  "total_pnl": 3083.441159152744,
+  "total_return_pct": 30.834411591527445,
+  "total_trades": 77,
+  "v9v5_trades": 16,
+  "v8_trades": 61,
+  "wins": 47,
+  "losses": 30,
+  "win_rate_pct": 61.038961038961034,
+  "sharpe_ratio": 8.47742256556818,
+  "max_drawdown_pct": -22.183617103187938,
+  "profit_factor": 1.2767841870000618,
+  "avg_win": 302.6314285264043,
+  "avg_loss": -384.1460683306297,
+  "avg_trade_duration_hours": 7.9480519480519485
+}

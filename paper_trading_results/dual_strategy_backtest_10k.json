@@ -1,0 +1,19 @@
+{
+  "timestamp": "2025-11-10T20:14:30.639315",
+  "initial_capital": 10000,
+  "total_trades": 150,
+  "v9v5_trades": 5,
+  "v8_trades": 145,
+  "wins": 93,
+  "losses": 57,
+  "win_rate": 62.0,
+  "total_pnl": -37.16077383247733,
+  "total_pnl_pct": -0.37160773832477334,
+  "sharpe_ratio": -1.24690399887952,
+  "max_drawdown_pct": -349.6990997822053,
+  "profit_factor": 0.9631530232128742,
+  "avg_win": 10.44468224157145,
+  "avg_loss": -19.774827888208275,
+  "avg_duration_hours": 6.446666666666666,
+  "final_capital": 9962.839226167524
+}

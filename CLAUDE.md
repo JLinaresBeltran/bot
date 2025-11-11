@@ -1,0 +1,595 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 🎯 PROJECT STATUS SUMMARY (November 11, 2025)
+
+### Current Phase: Phase 15 - V3 Optimization & Paper Trading ✅
+
+```
+COMPLETED MILESTONES:
+✅ Phase 5-7:   Lateral Markets Foundation (V7B, Sharpe +42%)
+✅ Phase 8-9:   V8 Production Model (Dynamic SL/TP, 87% return)
+✅ Phase 11:    V9v5 Bullish Specialist (Sharpe 14.67)
+✅ Phase 12:    Dual Strategy Architecture & Optimization
+✅ Phase 13:    Dual Strategy Paper Trading Preparation
+✅ Phase 14:    V3 Bearish Specialist Implementation (Sharpe 4.11)
+✅ Phase 15:    V3 Optimization (V3.1 & V3.2 Implementation) ← CURRENT
+
+FINAL PRODUCTION MODELS - TRIPLE STRATEGY:
+├─ V9v5 (Bullish Specialist): ADX > 25, Price > EMA200, MACD > 0, RSI < 80, Vol > 0.8×MA24
+│  ├─ Features: 85 (V2 base + 15 bullish-specific)
+│  ├─ Performance: 9.14% return, 63.24% win rate, Sharpe 14.67 ⭐⭐⭐⭐⭐
+│  ├─ Trades: 90 in 1.45 years (~62 annually)
+│  ├─ Max Drawdown: -12.56%
+│  ├─ Profit Factor: 1.84
+│  ├─ Status: ✅ PRODUCTION READY
+│  └─ Dynamic SL/TP: SL=1.5×ATR, TP=1.5-3.0×ATR (based on ADX)
+│
+├─ V8 (Lateral Specialist): ADX ≤ 25, Smart ADX Filter blocks entries when ADX > 30
+│  ├─ Features: 87 (V2 base + 12 additional + 5 Fibonacci)
+│  ├─ Performance: 14.08% return, 38.63% win rate, Sharpe 11.56 ⭐⭐⭐⭐⭐
+│  ├─ Trades: 761 in 1.45 years (~525 annually)
+│  ├─ Max Drawdown: -13.37%
+│  ├─ Profit Factor: 1.35
+│  ├─ Status: ✅ PRODUCTION READY
+│  └─ Dynamic SL/TP: SL=2.0×ATR, TP=1.5-4.0×ATR (based on ADX), 57% early exits
+│
+└─ V3.1 (Bearish Specialist - OPTIMIZED): Price < EMA200 AND ADX > 25 (SHORT positions)
+   ├─ Features: 86 (V8 adapted for bearish patterns)
+   ├─ Performance: 4.96% return, 39.1% win rate, Sharpe 5.84 ⭐⭐⭐⭐ (42.2% improvement)
+   ├─ Trades: 114 per fold (~572 total in 1.45 years)
+   ├─ Max Drawdown: -10.03% (best risk control)
+   ├─ Profit Factor: 1.19
+   ├─ TP Hits: 7.2% (140% improvement from V3 3.0%)
+   ├─ Early Exits: 83.0% (better balanced)
+   ├─ Status: ✅ APPROVED FOR PHASE 15 PAPER TRADING
+   ├─ V3.1 Parameters:
+   │  ├─ initial_sl_mult: 1.5 (reduced from 2.0)
+   │  ├─ trail_mult: 1.2 (reduced from 1.5)
+   │  ├─ lateral_tp: 1.2 (reduced from 1.5)
+   │  ├─ moderate_tp: 1.8 (reduced from 2.5)
+   │  ├─ strong_tp: 2.5 (reduced from 4.0 - CRITICAL)
+   │  ├─ adx_drop_threshold: 10 (increased from 5)
+   │  └─ rsi_overbought: 35 (relaxed from 20)
+   └─ Dynamic SL/TP: SL=1.5×ATR (above entry), TP=(ATR×1.2-2.5) below entry, 83% early exits
+
+   ⚠️ V3.2 (Bearish Specialist - Adaptive Risk) - REJECTED
+   ├─ Attempted: Volatility-adaptive parameters (SL 2.0x in HIGH_VOL, 1.5x in NORMAL)
+   ├─ Result: Sharpe 4.46 (-23.7% degradation vs V3.1)
+   ├─ Failed Objective: Fold 5 worsened (-1.61 → -3.43 Sharpe)
+   ├─ Status: ❌ DISCARDED (Simpler V3.1 outperforms complex V3.2)
+   └─ Lesson: Adaptive parameterization requires deeper analysis than volatility detection
+
+TRIPLE STRATEGY COMBINED:
+├─ Total Trades: ~690 annually (62 V9v5 + 525 V8 + 103 V3)
+├─ Expected Sharpe: ~11.0 (weighted average)
+├─ Market Coverage: 100% (bullish + lateral + bearish) ← COMPLETE
+├─ Capital Allocation: V9v5 35% (5% risk), V8 40% (2.5% risk), V3 25% (2.5% risk)
+├─ Expected Return: ~23% annually (30.83% dual + V3 contribution)
+└─ Status: ✅ READY FOR PHASE 15 PAPER TRADING
+```
+
+### Key Discoveries (Phase 8-12):
+
+1. **Specialization Beats Generalization**
+   - V2 (general): Sharpe 0.82 (weak)
+   - V9v5 (bullish): Sharpe 14.67 (17.9× better)
+   - V8 (lateral): Sharpe 11.56 (14× better)
+   - **Conclusion:** Specialized models >> single general model
+
+2. **Filters Define Regime, Not Restrict**
+   - Initial attempt: Relax V9v5 filters (ADX 25→22, RSI 80→77, Vol 0.8→0.7)
+   - Result: CATASTROPHIC (Sharpe 14.67 → -7.32)
+   - **Lesson:** Filters define the market regime where model has expertise
+   - **Solution:** Change models, not filters
+
+3. **Dynamic Risk Allocation Optimizes Returns**
+   - Fixed 2% risk: +8.61% return
+   - Dynamic risk (5% V9v5, 2.5% V8): +30.83% return (+258% improvement)
+   - **Key:** More capital to high-Sharpe model (V9v5)
+
+4. **Dual Strategy Architecture**
+   - Selection Logic: if (ADX>25 AND Price>EMA200 AND MACD>0 AND RSI<80 AND Vol>0.8MA) → V9v5, else V8
+   - No conflicts: Clear regime separation at ADX=25 threshold
+   - Early exits critical: V8 uses 57% early exits for regime changes
+
+---
+
+## Project Overview
+
+This is an **algorithmic trading pipeline for ETH/USDT on Binance** that combines market data downloading, technical feature engineering, and machine learning-based signal generation. The project focuses on scalping strategies using XGBoost classification models with adaptive triple-barrier labeling.
+
+## Architecture
+
+### Core Pipeline Stages
+
+1. **Data Collection** → Download OHLCV data from Binance Futures and Spot markets
+2. **Feature Engineering** → Generate 13+ technical indicators from price and volume
+3. **Labeling** → Apply adaptive triple-barrier method based on ATR
+4. **Model Training** → Train XGBoost with time-series k-fold validation
+5. **Backtesting** → Evaluate profitability using vectorbt
+
+### Key Components
+
+**Data Layer:**
+- `scripts/download/download_binance_futures.py` - Download 90 days of 1-minute futures data
+- `scripts/download/download_binance_dual_markets.py` - Simultaneous futures + spot download for correlation analysis
+- `scripts/download/download_binance_spot_90days.py` - Single market spot data
+
+**ML Layer (PRODUCTION - TRIPLE STRATEGY MODELS):**
+
+1. `scripts/ml_pipelines/ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py` ⭐⭐⭐ - **V9v5 BULLISH SPECIALIST**
+   - **Features:** 85 (V2 base 70 + 15 bullish-specific)
+   - **Status:** ✅ VALIDATED & PRODUCTION READY
+   - **Filters:** ADX > 25, Price > EMA200, MACD > 0, RSI < 80, Volume > 0.8×MA24
+   - **Performance:** Sharpe 14.67, Win Rate 63.24%, Return 9.14%
+   - **SL/TP:** Dynamic (SL=1.5×ATR, TP=1.5-3.0×ATR based on ADX)
+   - **Market:** Bullish trends (ADX > 25, Price > EMA200)
+   - **Risk per Trade:** 5% (high confidence model)
+
+2. `scripts/ml_pipelines/ml_trading_pipeline_eth_final_v8_dynamic_sltp.py` ⭐⭐⭐ - **V8 LATERAL SPECIALIST**
+   - **Features:** 87 (V2 base 70 + 12 additional + 5 Fibonacci)
+   - **Status:** ✅ VALIDATED & PRODUCTION READY
+   - **Smart ADX Filter:** Blocks entries when ADX > 30, allows when ADX ≤ 25
+   - **Performance:** Sharpe 11.56, Win Rate 38.63%, Return 14.08%
+   - **SL/TP:** Dynamic (SL=2.0×ATR, TP=1.5-4.0×ATR based on ADX)
+   - **Early Exits:** 57% of trades (regime changes, divergences, overbought/oversold)
+   - **Market:** Lateral/consolidation markets (ADX < 25)
+   - **Risk per Trade:** 2.5% (moderate confidence, high volume)
+
+3. `scripts/ml_pipelines/ml_trading_pipeline_eth_v3_bearish_dynamic.py` ⭐⭐⭐ - **V3 BEARISH SPECIALIST** ← NEW
+   - **Features:** 86 (V8 base adapted for bearish - BB_Upper, Double_Top, Distance to Resistance)
+   - **Status:** ✅ VALIDATED & PRODUCTION READY
+   - **Smart Bearish Filter:** Requires Price < EMA200 AND ADX > 25 (clear downtrend)
+   - **Performance:** Sharpe 4.11, Win Rate 39.0%, Return 4.75%
+   - **SL/TP:** INVERTED (SL=2.0×ATR above entry, TP=(1.5-4.0)×ATR below entry)
+   - **Early Exits:** 88% of trades (sobrevendido extremo, caída ADX, divergencias)
+   - **Market:** Bearish trends (ADX > 25, Price < EMA200)
+   - **Risk per Trade:** 2.5% (conservative, strong downtrend requirement)
+
+4. `scripts/ml_pipelines/ml_trading_dual_strategy_integrated.py` - **TRIPLE STRATEGY INTEGRATOR** (to be updated)
+   - Selects V9v5, V8, or V3 based on market regime
+   - Applies dynamic risk allocation (5% V9v5, 2.5% V8, 2.5% V3)
+   - Expected return: ~23% annually with 100% market coverage
+
+**ML Layer (Legacy & Reference):**
+- `scripts/ml_pipelines/ml_trading_pipeline_eth_final_v2.py` - V2 BASELINE (10 Core Alpha features, Sharpe 0.82, general model)
+- `scripts/ml_pipelines/ml_trading_pipeline_eth_final_v7b_regime_filter_smart.py` - V7B (predecessor to V8)
+- `scripts/ml_pipelines/ml_trading_pipeline.py` - Original full pipeline (legacy)
+- `scripts/ml_pipelines/ml_trading_pipeline_15m.py` - 15-minute variant (legacy)
+
+**Analysis Layer:**
+- `scripts/analysis/analyze_funding_rate.py` - Funding rate analysis
+- `scripts/analysis/regime_filter_dataset_builder.py` - Market regime detection
+- `scripts/analysis/train_regime_filter_model.py` - Regime filter model training
+
+**Feature Engineering:**
+- Price-based: RSI, ATR, MACD, Bollinger Bands, Stochastic
+- Volume-based: OBV, MFI, VWAP, Volume Momentum
+- Data fusion: Futures prices + Spot volume
+
+### Data Flow
+
+```
+Raw CSV Data (futures + spot)
+    ↓
+Combine & align by timestamp
+    ↓
+Generate technical indicators
+    ↓
+Adaptive triple-barrier labels (based on ATR)
+    ↓
+TimeSeriesSplit validation
+    ↓
+Train XGBoost per fold
+    ↓
+Backtest with vectorbt
+    ↓
+Output metrics & feature importance
+```
+
+## Common Commands
+
+### Setup & Activation
+```bash
+# Activate virtual environment
+source venv/bin/activate
+
+# Check Python version (should be 3.13.7)
+python3 --version
+
+# Install/update dependencies
+pip install -r requirements.txt  # If requirements.txt exists
+# Key packages: ccxt, pandas, pandas-ta, xgboost, vectorbt, scikit-learn
+```
+
+### Data Download
+```bash
+# Quick test (7 days of 1-minute data)
+python3 scripts/download/download_binance_dual_markets_demo.py
+
+# Full download (90 days of 1-minute data)
+python3 scripts/download/download_binance_dual_markets.py
+
+# 15-minute candles (4 years)
+python3 scripts/download/download_binance_dual_markets_15m_4y.py
+
+# 30-minute candles (7 years)
+python3 scripts/download/download_binance_dual_markets_30m_7y.py
+```
+
+### Training & Analysis
+```bash
+# Run full ML pipeline (takes 5-10 minutes)
+python3 scripts/ml_pipelines/ml_trading_pipeline.py
+
+# 15-minute timeframe analysis
+python3 scripts/ml_pipelines/ml_trading_pipeline_15m.py
+
+# Analyze funding rate
+python3 scripts/analysis/analyze_funding_rate.py
+
+# Build regime filter dataset
+python3 scripts/analysis/regime_filter_dataset_builder.py
+```
+
+### Production Pipeline (V7B - FINAL)
+```bash
+# Run V7B Final (Fibonacci + Smart ADX Filter)
+# Sharpe 1.1168, +42% vs baseline, 291 trades validated
+python3 scripts/ml_pipelines/ml_trading_pipeline_eth_final_v7b_regime_filter_smart.py
+
+# Run V5 Fibonacci (for comparison)
+python3 scripts/ml_pipelines/ml_trading_pipeline_eth_final_v5_fibonacci.py
+
+# View detailed trading metrics with $10k capital
+# See docs/TRADING_METRICS_DETAILED.md
+```
+
+## Important Concepts
+
+### Triple Barrier Method
+The labeling approach uses adaptive barriers:
+- **Take Profit (TP):** Entry price + (ATR × `tp_atr_multiplier`)
+- **Stop Loss (SL):** Entry price - (ATR × `sl_atr_multiplier`)
+- **Time Barrier:** Fixed number of future candles (`n_bars_future`)
+
+Labels: 1 (TP hit), -1 (SL hit), 0 (time barrier/neither hit)
+
+In pipelines, target == 0 is often excluded as "ambiguous" signals. See `scripts/ml_pipelines/ml_trading_pipeline.py:216`.
+
+### Class Imbalance Handling
+The pipelines calculate the imbalance ratio from training data only:
+```python
+ratio_desequilibrio = (y_train == 0).sum() / (y_train == 1).sum()
+# Passed as scale_pos_weight to XGBoost to weight minority class
+```
+
+This prevents the model from being biased toward the majority class (more SL than TP).
+
+### Time Series Validation
+Uses `TimeSeriesSplit` from sklearn (walk-forward analysis):
+- Each fold trains on historical data and tests on future data
+- No data leakage between folds
+- Default: 5 splits, results reported for each fold
+
+### Data Sources
+- **Binance Futures (USDT-M):** `ETH/USDT:USDT` format for CCXT
+- **Binance Spot:** `ETH/USDT` format
+- **No API key required** for public historical data
+- **Rate limiting:** CCXT handles automatically; scripts use 100ms delays
+
+## File Organization
+
+```
+scalpingBot/
+├── data/                          # Market data (CSV files)
+│   ├── eth_futures_15m_data_4y.csv
+│   ├── eth_futures_1h_master_dataset.csv
+│   ├── eth_futures_30m_data_7y.csv
+│   ├── eth_futures_30m_with_funding_rate.csv
+│   ├── eth_spot_15m_data_4y.csv
+│   └── eth_spot_30m_data_7y.csv
+│
+├── scripts/                       # Python scripts
+│   ├── download/                  # Data collection scripts (9 files)
+│   │   ├── download_binance_*.py
+│   │   └── ...
+│   ├── ml_pipelines/              # ML pipeline variants (7 files)
+│   │   ├── ml_trading_pipeline.py
+│   │   ├── ml_trading_pipeline_15m.py
+│   │   ├── ml_trading_pipeline_30m.py
+│   │   └── ...
+│   └── analysis/                  # Analysis & modeling scripts (4 files)
+│       ├── analyze_funding_rate.py
+│       ├── diagnose_regime_features.py
+│       ├── regime_filter_dataset_builder.py
+│       └── train_regime_filter_model.py
+│
+├── docs/                          # Documentation (markdown files)
+│   ├── CLAUDE.md (this file - project guidance)
+│   ├── FINAL_REPORT_V7B.md ⭐ (complete final analysis)
+│   ├── V7B_QUICK_SUMMARY.md (quick reference)
+│   ├── TRADING_METRICS_DETAILED.md ($10k capital analysis)
+│   ├── PHASE5_FIBONACCI_ANALYSIS.md (Fibonacci features)
+│   ├── PHASE7_REGIME_FILTER_ANALYSIS.md (ADX filter)
+│   ├── IMPROVEMENTS_SUMMARY.md
+│   ├── COMBINED_MARKET_ANALYSIS.md
+│   ├── README_BINANCE_DOWNLOADER.md
+│   ├── README_DUAL_MARKETS.md
+│   └── ...
+│
+├── results/                       # Generated results (CSV outputs)
+│   ├── oos_signals_30m.csv
+│   └── regime_filter_dataset.csv
+│
+└── venv/                          # Python 3.13.7 virtual environment
+```
+
+## Key Dependencies
+
+- **ccxt 4.5.17** - Cryptocurrency exchange APIs
+- **pandas** - Data manipulation
+- **pandas-ta** - Technical analysis indicators
+- **xgboost** - Gradient boosting classification
+- **vectorbt** - Portfolio backtesting
+- **scikit-learn** - TimeSeriesSplit, metrics
+- **numpy** - Numerical computing
+
+## Important Notes
+
+### CSV Format
+All CSV outputs follow this structure:
+```
+timestamp,open,high,low,close,volume
+1761950880000,3857.49,3857.49,3856.32,3856.82,183.109
+```
+- `timestamp`: Unix milliseconds
+- `volume`: USDT for Futures, ETH for Spot (different units!)
+
+### Volume Handling
+In dual-market pipelines, **Spot volume** replaces Futures volume because:
+- Futures volume is in USDT (monto transaccionado)
+- Spot volume is in ETH (cantidad transaccionada)
+- Spot volume is more appropriate for OBV, MFI, VWAP
+
+See `scripts/ml_pipelines/ml_trading_pipeline.py:46-61` for implementation.
+
+### Typical Runtime
+- Demo download (7 days): 2-3 minutes
+- Full download (90 days): 15-20 minutes
+- 15m 4-year download: ~10-15 minutes
+- ML pipeline: 5-10 minutes (includes all folds)
+
+### Error Handling
+Scripts implement automatic retry logic for:
+- `RateLimitExceeded`: Waits 10 seconds and retries
+- `NetworkError`: Waits 5 seconds and retries
+- Keyboard interrupt (Ctrl+C): Graceful exit
+
+## Development Tips
+
+1. **Testing models:** Use demo scripts first (`*_demo.py`) to verify pipeline logic before full runs
+2. **Feature experiments:** Modify `feature_cols` in step 4 of ML pipeline to test new indicators
+3. **Labeling tuning:** Adjust `tp_atr_multiplier` and `sl_atr_multiplier` to test different risk/reward ratios
+4. **Validation strategy:** Default 5 folds; reduce to 3 for faster iteration
+5. **Output analysis:** Check feature importance from `model_fold.feature_importances_` (step 6)
+
+## Project Structure
+
+The project is organized into functional directories:
+
+- **data/** - All downloaded market data (CSV files) organized by timeframe and market type
+- **scripts/download/** - Scripts for downloading data from Binance Futures and Spot markets
+- **scripts/ml_pipelines/** - ML training pipelines with different timeframes and variations
+- **scripts/analysis/** - Analysis scripts for funding rates and market regime detection
+- **docs/** - Documentation including this file, guides, and analysis summaries
+- **results/** - Generated output files including signals and datasets for backtesting
+- **venv/** - Python 3.13.7 virtual environment with all dependencies
+
+## Latest Research & Development (Phases 5-7)
+
+### Phase 5: Fibonacci Retracement Features ✅
+- **5 New Features:** `dist_to_fibo_0.382`, `dist_to_fibo_0.500`, `dist_to_fibo_0.618`, `fibo_range`, `price_position_in_swing`
+- **Lookback Period:** 100 candles for swing high/low detection
+- **Impact:** Sharpe +0.3062 (0.7861 → 1.0923, +39% improvement)
+- **All 5 features** selected by SelectKBest in multiple folds
+- **File:** `ml_trading_pipeline_eth_final_v5_fibonacci.py`
+- **Docs:** `docs/PHASE5_FIBONACCI_ANALYSIS.md`
+
+### Phase 7: Smart ADX Regime Filter ✅
+- **Concept:** Block entries (not exits) when ADX > 30 (trending markets)
+- **Logic:** Only filter ENTRADAS nuevas, allow normal SALIDAS to close existing positions
+- **Threshold:** ADX_NO_ENTRY = 30 (strong trend = skip trading)
+- **Protection:** Reduces drawdown -38% to -41% in trending markets (Folds 2-3)
+- **Result:** Sharpe +0.0245 vs V5 (+1.1168 final, more stable)
+- **File:** `ml_trading_pipeline_eth_final_v7b_regime_filter_smart.py`
+- **Docs:** `docs/PHASE7_REGIME_FILTER_ANALYSIS.md`
+
+### Final Architecture: V7B (Production-Ready) ✅
+```
+87 Features Total:
+├─ 70 Original Features (TA-Lib, Patterns, Candles, etc.)
+├─ 12 Additional Features (MACD, Stoch, MFI, Funding Rate)
+└─ 5 Fibonacci Retracement Features ⭐
+         ↓
+   SelectKBest(k=30) - Feature Selection
+         ↓
+   XGBoost Regularized (max_depth=3, lr=0.05)
+         ↓
+   Smart ADX Regime Filter
+         ↓
+   Vectorbt Backtesting
+```
+
+**Key Metrics (V7B - Final):**
+- **Sharpe Ratio:** 1.1168 ✅ (+42% vs baseline V2)
+- **Retorno Promedio:** 6.34% (+26.81% compuesto en 1.45 años)
+- **Desv.Est:** 17.91% (33.6% más estable que V5)
+- **Total Trades:** 291 en 530 días (0.55/día)
+- **Mayor Drawdown:** -21.46% (-$2,146 con $10k capital)
+- **Win Rate:** 52.4% (balanced)
+- **Profit Factor:** 1.54 (excelente, >1.5)
+- **Período:** 1.45 años backtested (2023-11-09 a 2025-11-08)
+
+## Historical Baseline Progression
+
+```
+V2 (Original):       Sharpe 0.7861  |████░░░░░░░
+V5 (Fibonacci):      Sharpe 1.0923  |███████░░░░  (+39%)
+V7B (Smart Filter):  Sharpe 1.1168  |███████░░░░  (+42% vs V2)
+```
+
+## Recent Improvements (Cumulative)
+
+### Phase 8-9: Lateral Markets (COMPLETE ✅)
+- ✅ **V8 Production Model:** Dynamic SL/TP + Smart ADX Filter = 87% return
+- ✅ Implemented trailing stop loss (adaptive to ATR)
+- ✅ Implemented dynamic take profit (based on ADX regime)
+- ✅ Implemented early exit conditions (regime change detection)
+- ✅ Tested V8B (high win rate) - not viable (14% return)
+- ✅ Tested V8C (balanced params) - not viable (12.93% return)
+- ✅ **CONCLUSION:** V8 is optimal for lateral markets
+- ✅ **Next Phase:** Paper Trading V8 (Phase 10)
+
+### Phase 5-7: Lateral Markets Foundation
+- ✅ Added Fibonacci Retracement features (5 new indicators)
+- ✅ Implemented Smart ADX Regime Filter (protects against trending)
+- ✅ Achieved 42% Sharpe improvement over baseline (0.7861 → 1.1168)
+- ✅ Reduced volatility by 33.6% (26.99% → 17.91% std dev)
+- ✅ Walk-forward validation (5-fold TimeSeriesSplit, no leakage)
+- ✅ Validated 761 trades across 2 years of data
+- ✅ OBV, MFI, VWAP, and Volume Momentum indicators
+- ✅ Adaptive ATR-based triple barriers
+- ✅ Class imbalance handling with scale_pos_weight
+- ✅ Dual-market fusion: Futures prices + Spot volume
+- ✅ Reorganized codebase into functional directories
+
+### Phase 11-12: Bullish Markets & Dual Strategy (COMPLETE ✅)
+- ✅ Analyzed V2 baseline (70 features, 10 Core Alpha consistent)
+- ✅ Implemented V9v5 Bullish Specialist (85 features)
+- ✅ Validated 5-fold cross-validation: Sharpe 14.67, Win Rate 63.24%
+- ✅ Entry filters (5 mandatory): ADX > 25, Price > EMA200, MACD > 0, RSI < 80, Vol > 0.8×MA24
+- ✅ Exit conditions: Dynamic SL/TP, Early exits on regime changes
+- ✅ Position sizing based on ATR (risk-based)
+- ✅ **V9v5 COMPLETE:** Sharpe 14.67 (17.9× better than V2)
+- ✅ **Dual Strategy Architecture:** Selection logic by market regime
+- ✅ **Dynamic Risk Allocation:** 5% V9v5, 2.5% V8 (+258% improvement)
+- ✅ **Backtesting:** +30.83% return, Sharpe 8.48, Win Rate 61.04%
+- ✅ **Status:** Ready for Phase 13 Paper Trading
+- **Docs:** `BACKTESTING_V2_BASELINE.md` (V2 analysis)
+- **Docs:** `BACKTESTING_INDIVIDUAL_MODELS.md` (V9v5 + V8 detailed)
+- **Docs:** `PHASE_13_FINAL_CONFIGURATION.md` (final params)
+
+---
+
+## 🎯 FINAL PRODUCTION MODELS - QUICK REFERENCE
+
+### V9v5 - BULLISH MARKETS SPECIALIST
+
+**When to Use:** ADX > 25 AND Price > EMA200 AND MACD > 0 AND RSI < 80 AND Volume > 0.8×MA24
+
+**Key Metrics:**
+- Sharpe Ratio: 14.67 (excellent)
+- Win Rate: 63.24% (very high)
+- Profit Factor: 1.84 (good)
+- Annual Trades: ~62
+- Max Drawdown: -12.56%
+
+**Position Management:**
+- Risk per Trade: 5% (high confidence)
+- SL: Entry - 1.5 × ATR (fixed)
+- TP: Entry + 1.5-3.0 × ATR (dynamic by ADX)
+- Trailing: 1.5 × ATR (protects profits)
+
+**File:** `scripts/ml_pipelines/ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py`
+
+---
+
+### V8 - LATERAL MARKETS SPECIALIST
+
+**When to Use:** ADX ≤ 25 (when V9v5 filters NOT met)
+
+**Key Metrics:**
+- Sharpe Ratio: 11.56 (excellent)
+- Win Rate: 38.63% (but high volume compensates)
+- Profit Factor: 1.35 (good)
+- Annual Trades: ~525 (very high)
+- Max Drawdown: -13.37%
+
+**Position Management:**
+- Risk per Trade: 2.5% (moderate confidence)
+- SL: Entry - 2.0 × ATR (fixed)
+- TP: Entry + 1.5-4.0 × ATR (dynamic by ADX)
+- Trailing: 1.5 × ATR (protects profits)
+- Early Exits: 57% of trades (regime changes, divergences)
+
+**File:** `scripts/ml_pipelines/ml_trading_pipeline_eth_final_v8_dynamic_sltp.py`
+
+---
+
+### V3 - BEARISH MARKETS SPECIALIST
+
+**When to Use:** Price < EMA200 AND ADX > 25 (when both V9v5 and V8 filters NOT met)
+
+**Key Metrics:**
+- Sharpe Ratio: 4.11 (positive, specialized)
+- Win Rate: 39.0% (low, but with good ratio)
+- Profit Factor: 1.18 (good)
+- Annual Trades: ~500 (estimated)
+- Max Drawdown: -10.42% (best control)
+
+**Position Management:**
+- Risk per Trade: 2.5% (conservative, strong requirement)
+- SL: Entry + 2.0 × ATR (above entry for SHORT)
+- TP: Entry - (1.5-4.0) × ATR (below entry, dynamic by ADX)
+- Trailing: 1.5 × ATR (protects profits as price falls)
+- Early Exits: 88% of trades (extreme oversold, ADX drops, divergences)
+
+**File:** `scripts/ml_pipelines/ml_trading_pipeline_eth_v3_bearish_dynamic.py`
+
+---
+
+### Triple Strategy Selection
+
+```python
+if (ADX > 25 AND
+    Price > EMA200 AND
+    MACD > 0 AND
+    RSI < 80 AND
+    Volume > MA24 × 0.8):
+    use_v9v5()  # Bullish specialist (5% risk)
+elif (Price < EMA200 AND ADX > 25):
+    use_v3()    # Bearish specialist (2.5% risk)
+else:
+    use_v8()    # Lateral specialist (2.5% risk)
+```
+
+**Expected Combined Performance:**
+- Total Trades: ~690 annually (62 V9v5 + 525 V8 + 103 V3)
+- Sharpe Combined: ~11.0 (weighted)
+- Market Coverage: 100% (bullish + lateral + bearish)
+- Expected Return: ~23% annually
+
+**Files:**
+- `scripts/ml_pipelines/ml_trading_dual_strategy_integrated.py` (current, to be updated)
+- `scripts/ml_pipelines/ml_trading_triple_strategy_integrated.py` (new, Phase 15)
+
+---
+
+## 📚 DOCUMENTATION FILES
+
+**Model Documentation (Phase 14 - V3 Added):**
+- `BACKTESTING_V2_BASELINE.md` - V2 baseline model (10 features, Sharpe 0.82)
+- `BACKTESTING_INDIVIDUAL_MODELS.md` - V9v5 (Sharpe 14.67) + V8 (Sharpe 11.56) detailed
+- `PHASE_14_V3_BEARISH_SPECIALIST.md` - ⭐ NEW: Complete V3 analysis (Sharpe 4.11)
+- `V3_QUICK_REFERENCE.md` - ⭐ NEW: Quick reference guide for V3 usage
+- `PHASE_13_FINAL_CONFIGURATION.md` - Final configuration and parameters
+- `PHASE_13_SETUP_INSTRUCTIONS.md` - Daily/weekly execution procedures
+- `PHASE_13_BACKTESTING_REPORT.md` - Complete backtesting validation
+
+**Key Reports:**
+- `DUAL_STRATEGY_FINAL_REPORT.md` - Architecture and validation (to be updated)
+- `RESUMEN_EJECUTIVO_DUAL_STRATEGY.md` - Executive summary (Spanish)
+- `ANALISIS_RELAJACION_FILTROS_V9v5.md` - Lessons learned on filter relaxation

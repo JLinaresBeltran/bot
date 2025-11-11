@@ -1,0 +1,21 @@
+{
+  "timestamp": "2025-11-10T20:15:02.896061",
+  "data_period_candles": 17520,
+  "data_period_years": 2.0,
+  "initial_capital": 10000,
+  "final_capital": 10861.093022838568,
+  "total_pnl": 861.0930228385635,
+  "total_return_pct": 8.610930228385634,
+  "total_trades": 74,
+  "v9v5_trades": 25,
+  "v8_trades": 49,
+  "wins": 41,
+  "losses": 33,
+  "win_rate_pct": 55.4054054054054,
+  "sharpe_ratio": 4.856459521368757,
+  "max_drawdown_pct": -10.662840080672611,
+  "profit_factor": 1.1294705085367247,
+  "avg_win": 183.21889321529,
+  "avg_loss": -221.69605329961087,
+  "avg_trade_duration_hours": 9.77027027027027
+}

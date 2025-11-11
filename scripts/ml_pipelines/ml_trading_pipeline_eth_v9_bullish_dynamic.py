@@ -1,0 +1,857 @@
+import pandas as pd
+import numpy as np
+import pandas_ta as ta
+import xgboost as xgb
+import vectorbt as vbt
+from sklearn.model_selection import TimeSeriesSplit
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.metrics import classification_report
+from scipy.signal import argrelextrema
+import talib
+import warnings
+warnings.filterwarnings('ignore')
+
+# ============================================================================
+# ML TRADING PIPELINE ETH 1H - V9 BULLISH MARKETS SPECIALIST
+# ============================================================================
+# BASE: V2 (70 features alfa) + 15 nuevas features bullish = 85 features
+# OBJETIVO: Especialista en mercados alcistas (ADX > 30, Price > EMA200)
+# GESTIÓN RIESGO: Dinámica SL/TP adaptada de V8 pero para trending markets
+# ============================================================================
+# FILTROS DE ENTRADA (ALL REQUIRED):
+#   - ADX > 30 (strong trend)
+#   - Price > EMA200 (bullish alignment)
+#   - +DI > -DI (directional strength)
+#   - MACD > 0 (momentum positive)
+#   - RSI 50-75 (not overbought)
+# ============================================================================
+# DYNAMIC SL/TP:
+#   - SL: 2.5×ATR OR break below EMA50
+#   - TP: 3.0×ATR (moderate) | 5.0×ATR (strong trending)
+#   - Trailing: 2.0×ATR to protect profits
+# ============================================================================
+# EARLY EXITS:
+#   - Price breaks below EMA50
+#   - ADX > 50 then drops > 5 points
+#   - RSI > 80 for 2+ candles
+#   - Volume divergence (price up, volume down)
+# ============================================================================
+
+print("=" * 80)
+print("ML TRADING PIPELINE ETH 1H - V9 BULLISH MARKETS SPECIALIST")
+print("Base: V2 (70 features) + 15 nuevas bullish = 85 features")
+print("Especialización: Mercados Alcistas (ADX > 30, Price > EMA200)")
+print("Gestión Riesgo: Dynamic SL/TP adaptado para trending markets")
+print("=" * 80)
+print()
+
+# ============================================================================
+# 1. CARGA DE DATOS
+# ============================================================================
+
+print("=" * 80)
+print("1. CARGANDO DATOS")
+print("=" * 80)
+print()
+
+data_file = '/Users/jhonathan/scalpingBot/data/eth_futures_1h_master_dataset.csv'
+
+print(f"Cargando {data_file}...")
+df = pd.read_csv(data_file)
+df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms')
+df = df.set_index('timestamp')
+
+print(f"   ✓ {len(df)} filas")
+print(f"   Período: {df.index[0]} a {df.index[-1]}")
+print()
+
+# Dropear open_interest
+if 'open_interest' in df.columns:
+    df = df.drop('open_interest', axis=1)
+
+df = df.rename(columns={'open': 'Open', 'high': 'High', 'low': 'Low', 'close': 'Close', 'volume': 'Volume'})
+
+# ============================================================================
+# 2. DETRENDING ESTRICTO
+# ============================================================================
+
+print("=" * 80)
+print("2. DETRENDING ESTRICTO")
+print("=" * 80)
+print()
+
+print("Calculando SMA 200...")
+df['SMA_200'] = df['Close'].rolling(window=200).mean()
+
+print("Creando precios destrendados...")
+df['Close_Detrended'] = df['Close'] - df['SMA_200']
+df['High_Detrended'] = df['High'] - df['SMA_200']
+df['Low_Detrended'] = df['Low'] - df['SMA_200']
+
+print("   ✓ Close_Detrended, High_Detrended, Low_Detrended")
+print()
+
+# ============================================================================
+# 3. FEATURE ENGINEERING - 85 FEATURES (V2 BASE + BULLISH SPECIFIC)
+# ============================================================================
+
+print("=" * 80)
+print("3. FEATURE ENGINEERING - 85 FEATURES (V2 + BULLISH)")
+print("=" * 80)
+print()
+
+# === CATEGORÍA 1: TA-LIB CORE (18 FEATURES) ===
+print("   [1/10] TA-Lib Core (18 features)...")
+
+close = df['Close'].values.astype(np.float64)
+high = df['High'].values.astype(np.float64)
+low = df['Low'].values.astype(np.float64)
+open_prices = df['Open'].values.astype(np.float64)
+volume = df['Volume'].values.astype(np.float64)
+close_detrended = df['Close_Detrended'].values.astype(np.float64)
+high_detrended = df['High_Detrended'].values.astype(np.float64)
+low_detrended = df['Low_Detrended'].values.astype(np.float64)
+
+# EMAs
+df['ema_9'] = talib.EMA(close, timeperiod=9)
+df['ema_21'] = talib.EMA(close, timeperiod=21)
+df['ema_50'] = talib.EMA(close, timeperiod=50)
+df['ema_200'] = talib.EMA(close, timeperiod=200)
+
+# MACD
+df['macd'], df['macd_signal'], df['macd_hist'] = talib.MACD(close_detrended,
+                                                              fastperiod=12,
+                                                              slowperiod=26,
+                                                              signalperiod=9)
+
+# RSI
+df['rsi'] = talib.RSI(close_detrended, timeperiod=14)
+
+# ATR
+df['atr'] = talib.ATR(high, low, close, timeperiod=14)
+df['atr_pct'] = (df['atr'] / df['Close']) * 100
+
+# Bollinger Bands
+df['bb_upper'], df['bb_middle'], df['bb_lower'] = talib.BBANDS(close_detrended,
+                                                                 timeperiod=20,
+                                                                 nbdevup=2,
+                                                                 nbdevdn=2,
+                                                                 matype=0)
+df['bb_width'] = ((df['bb_upper'] - df['bb_lower']) / (df['bb_middle'].abs() + 1e-10)) * 100
+df['bb_position'] = ((df['Close_Detrended'] - df['bb_lower']) /
+                     (df['bb_upper'] - df['bb_lower'] + 1e-10))
+
+# ADX - CRÍTICO PARA BULLISH FILTER
+df['adx'] = talib.ADX(high, low, close, timeperiod=14)
+df['plus_di'] = talib.PLUS_DI(high, low, close, timeperiod=14)
+df['minus_di'] = talib.MINUS_DI(high, low, close, timeperiod=14)
+
+print("      ✓ 18 TA-Lib features (ADX/+DI/-DI críticos para bullish)")
+
+# === CATEGORÍA 2: PATRONES TÉCNICOS (10 FEATURES) ===
+print("   [2/10] Patrones Técnicos (10 features)...")
+
+def detect_double_top_bottom(df, window=30, tolerance=0.015):
+    df['double_top'] = 0
+    df['double_bottom'] = 0
+    peaks_idx = argrelextrema(df['High'].values, np.greater, order=window//3)[0]
+    troughs_idx = argrelextrema(df['Low'].values, np.less, order=window//3)[0]
+
+    for i in range(len(peaks_idx) - 1):
+        idx1, idx2 = peaks_idx[i], peaks_idx[i+1]
+        if idx2 >= len(df) or idx2 - idx1 > window:
+            continue
+        if abs(df['High'].iloc[idx1] - df['High'].iloc[idx2]) / df['High'].iloc[idx1] < tolerance:
+            df.loc[df.index[idx2:min(idx2+window//2, len(df))], 'double_top'] = 1
+
+    for i in range(len(troughs_idx) - 1):
+        idx1, idx2 = troughs_idx[i], troughs_idx[i+1]
+        if idx2 >= len(df) or idx2 - idx1 > window:
+            continue
+        if abs(df['Low'].iloc[idx1] - df['Low'].iloc[idx2]) / df['Low'].iloc[idx1] < tolerance:
+            df.loc[df.index[idx2:min(idx2+window//2, len(df))], 'double_bottom'] = 1
+    return df
+
+def detect_support_resistance(df, window=100, tolerance=0.02):
+    df['near_support'] = 0
+    df['near_resistance'] = 0
+    df['support_strength'] = 0.0
+    df['resistance_strength'] = 0.0
+    for i in range(window, len(df)):
+        current_price = df['Close'].iloc[i]
+        window_data = df.iloc[i-window:i]
+        support_levels = window_data.nsmallest(10, 'Low')['Low'].values
+        resistance_levels = window_data.nlargest(10, 'High')['High'].values
+
+        for support in support_levels:
+            if abs(current_price - support) / support < tolerance:
+                df.loc[df.index[i], 'near_support'] = 1
+                touches = np.sum(np.abs(window_data['Low'].values - support) / support < tolerance)
+                df.loc[df.index[i], 'support_strength'] = touches / 10
+                break
+
+        for resistance in resistance_levels:
+            if abs(current_price - resistance) / resistance < tolerance:
+                df.loc[df.index[i], 'near_resistance'] = 1
+                touches = np.sum(np.abs(window_data['High'].values - resistance) / resistance < tolerance)
+                df.loc[df.index[i], 'resistance_strength'] = touches / 10
+                break
+    return df
+
+def detect_ma_crossover(df):
+    df['golden_cross'] = ((df['ema_50'] > df['ema_200']) &
+                          (df['ema_50'].shift(1) <= df['ema_200'].shift(1))).astype(int)
+    df['death_cross'] = ((df['ema_50'] < df['ema_200']) &
+                         (df['ema_50'].shift(1) >= df['ema_200'].shift(1))).astype(int)
+    df['ma_cross_short_bull'] = ((df['ema_9'] > df['ema_21']) &
+                                 (df['ema_9'].shift(1) <= df['ema_21'].shift(1))).astype(int)
+    df['ma_cross_short_bear'] = ((df['ema_9'] < df['ema_21']) &
+                                 (df['ema_9'].shift(1) >= df['ema_21'].shift(1))).astype(int)
+    df['price_above_ema50'] = (df['Close'] > df['ema_50']).astype(int)
+    df['price_above_ema200'] = (df['Close'] > df['ema_200']).astype(int)
+    df['ma_separation'] = ((df['ema_50'] - df['ema_200']) / (df['ema_200'].abs() + 1e-10)) * 100
+    return df
+
+df = detect_double_top_bottom(df)
+df = detect_support_resistance(df)
+df = detect_ma_crossover(df)
+
+print("      ✓ 10 patrones técnicos")
+
+# === CATEGORÍA 3: VELAS JAPONESAS (7 FEATURES) ===
+print("   [3/10] Velas Japonesas (7 features)...")
+
+df['cdl_hammer'] = talib.CDLHAMMER(open_prices, high, low, close)
+df['cdl_shooting_star'] = talib.CDLSHOOTINGSTAR(open_prices, high, low, close)
+df['cdl_engulfing'] = talib.CDLENGULFING(open_prices, high, low, close)
+df['cdl_morning_star'] = talib.CDLMORNINGSTAR(open_prices, high, low, close)
+df['cdl_evening_star'] = talib.CDLEVENINGSTAR(open_prices, high, low, close)
+df['cdl_three_white_soldiers'] = talib.CDL3WHITESOLDIERS(open_prices, high, low, close)
+df['cdl_three_black_crows'] = talib.CDL3BLACKCROWS(open_prices, high, low, close)
+
+print("      ✓ 7 patrones de velas")
+
+# === CATEGORÍA 4: FEATURES TEMPORALES (5 FEATURES) ===
+print("   [4/10] Features Temporales (5 features)...")
+
+df['hour'] = df.index.hour
+df['day_of_week'] = df.index.dayofweek
+df['is_weekend'] = (df.index.dayofweek >= 5).astype(int)
+df['momentum_4h'] = df['Close'].pct_change(4) * 100
+df['volatility_24h'] = df['Close'].rolling(window=24).std() / df['Close'].rolling(window=24).mean()
+
+print("      ✓ 5 features temporales")
+
+# === CATEGORÍA 5: FEATURES COMPUESTAS (8 FEATURES) ===
+print("   [5/10] Features Compuestas (8 features)...")
+
+df['momentum_score'] = (
+    df['Close'].pct_change(1).rank(pct=True) * 0.3 +
+    df['Close'].pct_change(4).rank(pct=True) * 0.4 +
+    df['macd_hist'].rank(pct=True) * 0.3
+)
+
+df['trend_strength'] = ((df['ema_9'] - df['ema_200']) / (df['ema_200'].abs() + 1e-10)) * 100
+df['trend_consistency'] = df['trend_strength'].rolling(12).std()
+
+df['volume_surge'] = (
+    (df['Volume'] > df['Volume'].rolling(24).mean() * 1.5) &
+    (df['Close'] > df['Open'])
+).astype(int)
+
+df['distance_to_ema200'] = ((df['Close'] - df['ema_200']) / (df['ema_200'].abs() + 1e-10)) * 100
+df['distance_to_bb_upper'] = ((df['bb_upper'] - df['Close']) / (df['Close'].abs() + 1e-10)) * 100
+df['distance_to_bb_lower'] = ((df['Close'] - df['bb_lower']) / (df['Close'].abs() + 1e-10)) * 100
+
+df['volatility_regime'] = pd.qcut(
+    df['atr_pct'],
+    q=3,
+    labels=[0, 1, 2],
+    duplicates='drop'
+).astype(float).fillna(1.0)
+
+print("      ✓ 8 features compuestas")
+
+# === CATEGORÍA 6: FEATURES DE INTERACCIÓN (5 FEATURES) ===
+print("   [6/10] Features de Interacción (5 features)...")
+
+df['candle_body'] = abs(df['Close'] - df['Open'])
+df['candle_range'] = df['High'] - df['Low']
+df['candle_body_pct'] = (df['candle_body'] / (df['candle_range'] + 1e-10))
+df['close_position'] = ((df['Close'] - df['Low']) / (df['candle_range'] + 1e-10))
+
+vol_fast_ema = ta.ema(df['Volume'], length=5)
+vol_slow_ema = ta.ema(df['Volume'], length=20)
+df['vol_mom'] = vol_fast_ema - vol_slow_ema
+
+print("      ✓ 5 features de interacción")
+
+# === CATEGORÍA 7: INTERACCIONES NO LINEALES (7 FEATURES) ===
+print("   [7/10] Interacciones No Lineales (7 features)...")
+
+df['volume_ma_24'] = df['Volume'].rolling(24).mean()
+df['volume_ratio'] = df['Volume'] / (df['volume_ma_24'] + 1e-10)
+
+df['momentum_volatility_adjusted'] = (
+    df['rsi'] * df['atr_pct'] * df['volume_ratio']
+).rank(pct=True)
+
+df['trend_volume_power'] = (
+    np.sign(df['macd_hist']) *
+    np.abs(df['macd_hist']) ** 0.5 *
+    df['volume_ratio'] ** 0.3
+)
+
+df['rsi_acceleration'] = (
+    df['rsi'].diff() - df['rsi'].diff().shift(1)
+)
+
+df['trend_persistence'] = df['macd_hist'].rolling(10).apply(
+    lambda x: (x > 0).sum() / len(x) if len(x) > 0 else 0.5
+)
+
+df['momentum_cycle'] = (
+    np.sin(2 * np.pi * df['rsi'] / 100) * df['atr_pct']
+)
+
+print("      ✓ 7 interacciones no lineales")
+
+# === CATEGORÍA 8: MICROESTRUCTURA DE VELAS (5 FEATURES) ===
+print("   [8/10] Microestructura de Velas (5 features)...")
+
+df['body_to_upper_wick'] = (
+    df['candle_body'] /
+    (df['High'] - df[['Open', 'Close']].max(axis=1) + 1e-10)
+)
+
+df['body_to_lower_wick'] = (
+    df['candle_body'] /
+    (df[['Open', 'Close']].min(axis=1) - df['Low'] + 1e-10)
+)
+
+df['candle_symmetry'] = 1 - abs(
+    (df['High'] - df['Close']) - (df['Close'] - df['Low'])
+) / (df['candle_range'] + 1e-10)
+
+df['bullish_sequence'] = (
+    (df['Close'] > df['Open']) &
+    (df['Close'].shift(1) > df['Open'].shift(1))
+).astype(int)
+
+df['sequence_momentum'] = (
+    df['Close'].pct_change() +
+    df['Close'].pct_change().shift(1)
+) / 2
+
+print("      ✓ 5 features de microestructura")
+
+# === CATEGORÍA 9: VOLUMEN AVANZADO (4 FEATURES) ===
+print("   [9/10] Volumen Avanzado (4 features)...")
+
+df['buying_pressure'] = np.where(
+    df['Close'] > df['Open'],
+    df['Volume'] * (df['Close'] - df['Open']) / (df['candle_range'] + 1e-10),
+    0
+)
+
+df['selling_pressure'] = np.where(
+    df['Close'] < df['Open'],
+    df['Volume'] * (df['Open'] - df['Close']) / (df['candle_range'] + 1e-10),
+    0
+)
+
+df['pressure_balance'] = (
+    df['buying_pressure'].rolling(10).sum() /
+    (df['selling_pressure'].rolling(10).sum() + 1e-10)
+)
+
+df['effective_volume'] = df['Volume'] * df['candle_range'] / (df['Close'] + 1e-10)
+
+print("      ✓ 4 features de volumen avanzado")
+
+# === CATEGORÍA 10: FEATURES BULLISH ESPECÍFICAS (15 NUEVAS) ===
+print("   [10/10] Features Bullish Específicas (15 nuevas)...")
+
+# [1] Trend Confirmation
+df['adx_direction'] = (df['plus_di'] > df['minus_di']).astype(int)
+df['adx_strength_normalized'] = df['adx'] / 100  # 0-1
+df['trend_confirmation_score'] = (
+    (df['adx'] / 50).clip(0, 1) * 0.4 +  # ADX component
+    ((df['ema_50'] > df['ema_200']).astype(int)) * 0.3 +  # MA alignment
+    ((df['macd'] > 0).astype(int)) * 0.3  # MACD sign
+)
+
+# [2] Momentum Persistence
+df['macd_histogram_persistence'] = df['macd_hist'].rolling(5).apply(
+    lambda x: (x > 0).sum() / len(x) if len(x) > 0 else 0
+)
+df['rsi_zone'] = (df['rsi'] - 30) / 40  # 0=oversold, 1=overbought
+df['momentum_acceleration'] = df['macd_hist'].diff().rolling(5).mean()
+
+# [3] Pullback Quality
+df['distance_to_ema50'] = ((df['Close'] - df['ema_50']) / df['ema_50']) * 100
+df['pullback_to_ema50'] = df['distance_to_ema50'] / (df['atr_pct'] + 1e-10)
+df['ema50_ema200_alignment'] = (df['ema_50'] > df['ema_200']).astype(int)
+
+# [4] Volume Confirmation
+df['volume_on_up_move'] = np.where(
+    df['Close'] > df['Open'],
+    df['volume_ratio'],
+    0
+)
+df['obv'] = (np.sign(df['Close'].diff()) * df['Volume']).fillna(0).cumsum()
+df['obv_slope'] = df['obv'].diff(5) / 5
+
+# [5] Breakout & Resistance
+df['resistance_breakout'] = (
+    (df['Close'] > df['near_resistance'].shift(1)) &
+    (df['near_resistance'].shift(1) > 0)
+).astype(int)
+
+# [6] Overbought Management
+df['rsi_consecutive_high'] = (df['rsi'] > 70).astype(int).rolling(3).sum()
+
+print("      ✓ 15 features bullish específicas")
+print()
+
+# === FEATURES ORIGINALES ADICIONALES (7 FEATURES) ===
+print("   [Adicional] Features Originales (7 features)...")
+
+df['MACD_12_26_9'] = df['macd']
+df['MACDh_12_26_9'] = df['macd_hist']
+
+stoch_result = ta.stoch(df['High_Detrended'], df['Low_Detrended'], df['Close_Detrended'], k=14, d=3, smooth_k=3)
+if stoch_result is not None and not stoch_result.empty:
+    df['STOCHk_14_3_3'] = stoch_result['STOCHk_14_3_3']
+    df['STOCHd_14_3_3'] = stoch_result['STOCHd_14_3_3']
+else:
+    df['STOCHk_14_3_3'] = 50
+    df['STOCHd_14_3_3'] = 50
+
+mfi_result = ta.mfi(df['High_Detrended'], df['Low_Detrended'], df['Close_Detrended'], df['Volume'], length=14)
+df['MFI_14'] = mfi_result if mfi_result is not None else 50
+
+df['FUNDING_RATE_MA_4H'] = df['funding_rate'].rolling(window=4).mean()
+df['FUNDING_RATE_MA_24H'] = df['funding_rate'].rolling(window=24).mean()
+
+print("      ✓ 7 features originales")
+print()
+
+# Limpiar NaNs
+df = df.fillna(method='ffill').fillna(0).dropna()
+df = df.reset_index()
+
+print(f"Filas después de limpiar NaNs: {len(df)}")
+print()
+
+# ============================================================================
+# 4. TRIPLE BARRERA - OPTIMIZADO PARA BULLISH
+# ============================================================================
+
+print("=" * 80)
+print("4. ETIQUETADO - TRIPLE BARRERA BULLISH")
+print("=" * 80)
+print()
+
+print("Calculando ATR para barreras...")
+df['ATR_14_for_barriers'] = ta.atr(df['High'], df['Low'], df['Close'], length=14)
+
+# Parámetros ajustados para bullish (wider TP, slightly wider SL)
+TP_ATR_MULTIPLIER = 3.0  # Más amplio para capturar tendencias
+SL_ATR_MULTIPLIER = 1.5  # Un poco más amplio que V2
+N_BARS_FUTURE = 24
+
+print(f"Parámetros Bullish: TP={TP_ATR_MULTIPLIER}x ATR, SL={SL_ATR_MULTIPLIER}x ATR, Time={N_BARS_FUTURE}v")
+print("(TP más amplio para dejar correr winners en tendencias)")
+print()
+
+print("Calculando targets...")
+
+close_arr = df['Close'].values
+atr_arr = df['ATR_14_for_barriers'].values
+n_rows = len(df)
+
+targets = np.full(n_rows - N_BARS_FUTURE, np.nan)
+tp_levels = close_arr[:-N_BARS_FUTURE] + (atr_arr[:-N_BARS_FUTURE] * TP_ATR_MULTIPLIER)
+sl_levels = close_arr[:-N_BARS_FUTURE] - (atr_arr[:-N_BARS_FUTURE] * SL_ATR_MULTIPLIER)
+
+count_tp = 0
+count_sl = 0
+count_time = 0
+
+for i in range(len(targets)):
+    future_prices = close_arr[i+1:i+N_BARS_FUTURE+1]
+
+    if (future_prices >= tp_levels[i]).any():
+        targets[i] = 1
+        count_tp += 1
+    elif (future_prices <= sl_levels[i]).any():
+        targets[i] = -1
+        count_sl += 1
+    else:
+        targets[i] = 0
+        count_time += 1
+
+df['target'] = np.nan
+df.iloc[:len(targets), df.columns.get_loc('target')] = targets
+df = df.dropna(subset=['target'])
+
+print(f"   TP hits: {count_tp}")
+print(f"   SL hits: {count_sl}")
+print(f"   Time barriers: {count_time}")
+print(f"   Win Rate (TP/(TP+SL)): {count_tp/(count_tp+count_sl)*100:.2f}%")
+print(f"   Total filas: {len(df)}")
+print()
+
+# ============================================================================
+# 5. PREPARACIÓN DE DATOS - FEATURE SELECTION
+# ============================================================================
+
+print("=" * 80)
+print("5. PREPARACIÓN DE DATOS - FEATURE SELECTION")
+print("=" * 80)
+print()
+
+df_clean = df[df['target'] != 0].copy()
+print(f"Filas después de eliminar time barriers: {len(df_clean)}")
+print()
+
+# Lista de features a usar (excluir columnas técnicas y target)
+exclude_cols = ['timestamp', 'Open', 'High', 'Low', 'Close', 'Volume',
+                'SMA_200', 'Close_Detrended', 'High_Detrended', 'Low_Detrended',
+                'ATR_14_for_barriers', 'target', 'funding_rate', 'volume_ma_24']
+
+all_feature_cols = [col for col in df_clean.columns if col not in exclude_cols]
+
+print(f"Features disponibles: {len(all_feature_cols)}")
+print()
+
+# Verificar que existen
+available_features = [f for f in all_feature_cols if f in df_clean.columns]
+print(f"Features válidas: {len(available_features)}")
+
+X = df_clean[available_features].copy()
+y_original = df_clean['target'].copy()
+y = y_original.map({1: 1, -1: 0})
+
+print(f"X shape: {X.shape}")
+print(f"y distribution: {y.value_counts().sort_index().to_dict()}")
+print()
+
+# ============================================================================
+# 6. BULLISH REGIME FILTER - PRE-FILTRADO
+# ============================================================================
+
+print("=" * 80)
+print("6. BULLISH REGIME FILTER - PRE-FILTRADO DE DATOS")
+print("=" * 80)
+print()
+
+print("Aplicando filtros bullish ANTES de training...")
+print("Filtros obligatorios:")
+print("  [1] ADX > 30 (strong trend)")
+print("  [2] Price > EMA200 (bullish alignment)")
+print("  [3] +DI > -DI (directional strength)")
+print("  [4] MACD > 0 (momentum positive)")
+print("  [5] RSI 50-75 (not overbought)")
+print()
+
+# Crear máscara de filtro bullish
+bullish_mask = (
+    (df_clean['adx'] > 30) &
+    (df_clean['price_above_ema200'] == 1) &
+    (df_clean['plus_di'] > df_clean['minus_di']) &
+    (df_clean['macd'] > 0) &
+    (df_clean['rsi'] >= 50) &
+    (df_clean['rsi'] <= 75)
+)
+
+print(f"Total filas antes de filtro: {len(df_clean)}")
+print(f"Filas que pasan filtro bullish: {bullish_mask.sum()} ({bullish_mask.sum()/len(df_clean)*100:.1f}%)")
+
+# Aplicar filtro
+df_bullish = df_clean[bullish_mask].copy()
+X_bullish = df_bullish[available_features].copy()
+y_bullish_original = df_bullish['target'].copy()
+y_bullish = y_bullish_original.map({1: 1, -1: 0})
+
+print(f"\nDatos filtrados (solo bullish regime):")
+print(f"  X shape: {X_bullish.shape}")
+print(f"  y distribution: {y_bullish.value_counts().sort_index().to_dict()}")
+print()
+
+if len(df_bullish) < 100:
+    print("⚠️ WARNING: Muy pocos datos bullish. Considera reducir filtros o usar más datos históricos")
+    print()
+
+# ============================================================================
+# 7. VALIDACIÓN CRUZADA TEMPORAL - BULLISH MARKETS
+# ============================================================================
+
+print("=" * 80)
+print("7. VALIDACIÓN CRUZADA TEMPORAL (5 FOLDS) - BULLISH MARKETS")
+print("=" * 80)
+print()
+
+N_SPLITS = 5
+tscv = TimeSeriesSplit(n_splits=N_SPLITS)
+
+fold_results = []
+fold_accuracies = []
+fold_sharpes = []
+fold_returns = []
+
+for fold_idx, (train_idx, test_idx) in enumerate(tscv.split(X_bullish), 1):
+    print(f"\n{'='*80}")
+    print(f"FOLD {fold_idx}/{N_SPLITS}")
+    print(f"{'='*80}")
+
+    X_train_fold = X_bullish.iloc[train_idx]
+    X_test_fold = X_bullish.iloc[test_idx]
+    y_train_fold = y_bullish.iloc[train_idx]
+    y_test_fold = y_bullish.iloc[test_idx]
+
+    print(f"Train: {len(X_train_fold)} | Test: {len(X_test_fold)}")
+
+    # SelectKBest para reducir features
+    K_BEST = min(40, len(available_features))
+    selector = SelectKBest(f_classif, k=K_BEST)
+    selector.fit(X_train_fold, y_train_fold)
+
+    X_train_selected = selector.transform(X_train_fold)
+    X_test_selected = selector.transform(X_test_fold)
+
+    selected_features = [available_features[i] for i in selector.get_support(indices=True)]
+    print(f"Features seleccionadas: {len(selected_features)}")
+
+    ratio_desequilibrio = (y_train_fold == 0).sum() / (y_train_fold == 1).sum()
+    print(f"Ratio desequilibrio: {ratio_desequilibrio:.2f}x")
+
+    # ========================================================================
+    # XGBOOST REGULARIZADO
+    # ========================================================================
+
+    print("   Entrenando XGBoost...")
+
+    model_fold = xgb.XGBClassifier(
+        use_label_encoder=False,
+        eval_metric='logloss',
+        n_estimators=100,
+        max_depth=3,
+        learning_rate=0.05,
+        reg_lambda=1.5,
+        reg_alpha=0.5,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        random_state=42,
+        scale_pos_weight=ratio_desequilibrio,
+        verbosity=0
+    )
+
+    model_fold.fit(X_train_selected, y_train_fold)
+    print("   ✓ XGBoost entrenado")
+
+    y_pred_fold = model_fold.predict(X_test_selected)
+    accuracy = (y_pred_fold == y_test_fold).mean()
+    fold_accuracies.append(accuracy)
+    print(f"Accuracy: {accuracy:.2%}")
+
+    # ========================================================================
+    # BACKTESTING CON DYNAMIC SL/TP
+    # ========================================================================
+
+    print("   Aplicando Dynamic SL/TP...")
+
+    close_test_fold = df_bullish['Close'].iloc[test_idx].values
+    atr_test_fold = df_bullish['atr'].iloc[test_idx].values
+    adx_test_fold = df_bullish['adx'].iloc[test_idx].values
+    rsi_test_fold = df_bullish['rsi'].iloc[test_idx].values
+    ema50_test_fold = df_bullish['ema_50'].iloc[test_idx].values
+
+    entries_fold = (y_pred_fold == 1)
+    exits_fold = np.zeros(len(entries_fold), dtype=bool)
+
+    # Dynamic SL/TP for bullish
+    position_open = False
+    entry_price = 0
+    entry_idx = 0
+    trailing_sl = 0
+
+    for i in range(len(close_test_fold)):
+        if not position_open and entries_fold[i]:
+            # Nueva entrada
+            position_open = True
+            entry_price = close_test_fold[i]
+            entry_idx = i
+            trailing_sl = entry_price - (atr_test_fold[i] * 2.5)
+
+        elif position_open:
+            # Actualizar trailing SL
+            trailing_sl = max(trailing_sl, close_test_fold[i] - (atr_test_fold[i] * 2.0))
+
+            # Calcular TP dinámico basado en ADX
+            if adx_test_fold[i] > 40:
+                tp = entry_price + (atr_test_fold[entry_idx] * 5.0)  # Strong trend
+            else:
+                tp = entry_price + (atr_test_fold[entry_idx] * 3.0)  # Moderate
+
+            # Condiciones de salida
+            exit_signal = False
+
+            # [1] TP hit
+            if close_test_fold[i] >= tp:
+                exit_signal = True
+
+            # [2] Trailing SL hit
+            elif close_test_fold[i] <= trailing_sl:
+                exit_signal = True
+
+            # [3] Break below EMA50
+            elif close_test_fold[i] < ema50_test_fold[i]:
+                exit_signal = True
+
+            # [4] RSI overbought exhaustion
+            elif rsi_test_fold[i] > 80 and i > 0 and rsi_test_fold[i-1] > 80:
+                exit_signal = True
+
+            # [5] ADX exhaustion
+            elif adx_test_fold[i] > 50 and i > 0 and (adx_test_fold[i-1] - adx_test_fold[i]) > 5:
+                exit_signal = True
+
+            if exit_signal:
+                exits_fold[i] = True
+                position_open = False
+
+    try:
+        portfolio_fold = vbt.Portfolio.from_signals(
+            close=close_test_fold,
+            entries=entries_fold,
+            exits=exits_fold,
+            init_cash=10000,
+            freq='1H',
+            fees=0.0006
+        )
+
+        stats_fold = portfolio_fold.stats()
+        total_return = stats_fold['Total Return [%]'] / 100
+        sharpe_ratio = stats_fold['Sharpe Ratio']
+
+        fold_returns.append(total_return)
+        fold_sharpes.append(sharpe_ratio)
+
+        print(f"Retorno: {stats_fold['Total Return [%]']:.2f}%")
+        print(f"Sharpe: {sharpe_ratio:.4f}")
+        print(f"Win Rate: {stats_fold['Win Rate [%]']:.2f}%")
+        print(f"Profit Factor: {stats_fold['Profit Factor']:.4f}")
+        print(f"Trades: {int(stats_fold['Total Trades'])}")
+
+        fold_results.append({
+            'fold': fold_idx,
+            'accuracy': accuracy,
+            'return': total_return,
+            'sharpe': sharpe_ratio,
+            'win_rate': stats_fold['Win Rate [%]'],
+            'profit_factor': stats_fold['Profit Factor'],
+            'trades': int(stats_fold['Total Trades']),
+            'max_drawdown': stats_fold['Max Drawdown [%]']
+        })
+
+    except Exception as e:
+        print(f"Error en backtesting: {e}")
+        fold_results.append({
+            'fold': fold_idx,
+            'accuracy': accuracy,
+            'return': np.nan,
+            'sharpe': np.nan
+        })
+
+# ============================================================================
+# 8. RESUMEN Y ANÁLISIS
+# ============================================================================
+
+print(f"\n{'='*80}")
+print("RESUMEN VALIDACIÓN CRUZADA - V9 BULLISH MARKETS")
+print(f"{'='*80}\n")
+
+results_df = pd.DataFrame(fold_results)
+print(results_df.to_string(index=False))
+print()
+
+if len(fold_returns) > 0 and not all(np.isnan(fold_returns)):
+    print(f"PROMEDIOS DE {N_SPLITS} FOLDS:")
+    print(f"  Accuracy:      {np.nanmean(fold_accuracies):.2%}")
+    print(f"  Retorno:       {np.nanmean(fold_returns)*100:.2f}%")
+    print(f"  Sharpe:        {np.nanmean(fold_sharpes):.4f}")
+    print(f"  Desv.Est:      {np.nanstd(fold_returns)*100:.2f}%")
+    print(f"  Win Rate:      {np.nanmean([r['win_rate'] for r in fold_results if 'win_rate' in r]):.2f}%")
+    print(f"  Profit Factor: {np.nanmean([r['profit_factor'] for r in fold_results if 'profit_factor' in r]):.4f}")
+    print(f"  Trades Total:  {sum([r['trades'] for r in fold_results if 'trades' in r])}")
+    print()
+
+# ============================================================================
+# 9. COMPARATIVA: V2 vs V8 vs V9
+# ============================================================================
+
+print("=" * 80)
+print("COMPARATIVA: V2 (BASELINE) vs V8 (LATERAL) vs V9 (BULLISH)")
+print("=" * 80)
+print()
+
+print("V2 BASELINE (General, sin filtros):")
+print("  Sharpe:        0.7861")
+print("  Retorno:       ~10-20%")
+print("  Win Rate:      ~45%")
+print("  Target:        Lateral + Trending (sin especialización)")
+print()
+
+print("V8 LATERAL (ADX < 25, dynamic SL/TP):")
+print("  Sharpe:        11.56 ✅")
+print("  Retorno:       87.12%")
+print("  Win Rate:      38.63%")
+print("  Target:        Consolidación/Lateral markets")
+print()
+
+print("V9 BULLISH (ADX > 30, Price > EMA200, dynamic SL/TP):")
+if len(fold_returns) > 0 and not all(np.isnan(fold_returns)):
+    mean_sharpe_v9 = np.nanmean(fold_sharpes)
+    mean_return_v9 = np.nanmean(fold_returns) * 100
+    mean_wr_v9 = np.nanmean([r['win_rate'] for r in fold_results if 'win_rate' in r])
+
+    print(f"  Sharpe:        {mean_sharpe_v9:.4f}", end="")
+    if mean_sharpe_v9 > 11.0:
+        print(" ✅ (Excelente)")
+    elif mean_sharpe_v9 > 8.0:
+        print(" ✅ (Muy bueno)")
+    elif mean_sharpe_v9 > 5.0:
+        print(" ⚠️ (Bueno)")
+    else:
+        print(" ⚠️ (Necesita optimización)")
+
+    print(f"  Retorno:       {mean_return_v9:.2f}%")
+    print(f"  Win Rate:      {mean_wr_v9:.2f}%")
+    print(f"  Target:        Trending UP markets (ADX > 30)")
+else:
+    print("  ⚠️ No hay suficientes datos para calcular métricas")
+print()
+
+print("=" * 80)
+print("V9 BULLISH MARKETS SPECIALIST - COMPLETADO")
+print("=" * 80)
+print()
+
+print("CARACTERÍSTICAS V9:")
+print("  ✓ 85 features totales (V2 base + 15 bullish específicas)")
+print("  ✓ Filtros de entrada: ADX>30, Price>EMA200, +DI>-DI, MACD>0, RSI 50-75")
+print("  ✓ Dynamic SL/TP: Trailing SL, TP based on ADX regime")
+print("  ✓ Early exits: EMA50 break, RSI>80, ADX exhaustion")
+print("  ✓ Especialización: SOLO mercados alcistas (trending up)")
+print()
+
+print("PRÓXIMOS PASOS:")
+print("  1. ✅ V9 implementado y backtested")
+print("  2. 📊 Comparar V9 vs V2 baseline en períodos bullish")
+print("  3. 🔄 Phase 12: Paper Trading (V8 lateral + V9 bullish simultáneo)")
+print("  4. 📈 Sistema de 2 modelos: V8 para lateral, V9 para bullish")
+print()
+
+print("=" * 80)
