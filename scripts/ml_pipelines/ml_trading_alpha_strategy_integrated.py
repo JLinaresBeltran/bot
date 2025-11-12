@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
 DUAL STRATEGY INTEGRATED PIPELINE - PRODUCTION READY
-Acopla V9v5 (Bullish) + V8 (Lateral) en un solo pipeline
+Acopla V2 (Bullish) + V3 (Lateral) en un solo pipeline
 
 Este script:
 1. Carga datos históricos
 2. Ingresa características
-3. Selecciona modelo (V9v5 o V8) basado en régimen de mercado
+3. Selecciona modelo (V2 o V3) basado en régimen de mercado
 4. Genera señales de ambos modelos (en paralelo)
-5. Aplica riesgo dinámico (5% V9v5, 2.5% V8)
+5. Aplica riesgo dinámico (5% V2, 2.5% V3)
 6. Backtesta el sistema dual integrado
 """
 
@@ -109,7 +109,7 @@ def select_strategy_row(row):
         # Prepare row dict for selector
         row_dict = row.to_dict()
 
-        # Check V9v5 conditions
+        # Check V2 conditions
         adx = row.get('ADX', 0) if not pd.isna(row.get('ADX')) else 0
         price = row.get('Close', 0)
         ema200 = row.get('EMA200', 0)
@@ -118,7 +118,7 @@ def select_strategy_row(row):
         volume = row.get('Volume', 0)
         ma24_volume = row.get('volume_ma24', 0) if not pd.isna(row.get('volume_ma24')) else 0
 
-        # V9v5 conditions (ALL must be true - STRICT)
+        # V2 conditions (ALL must be true - STRICT)
         v9v5_conditions = (
             (adx > 25) and
             (price > ema200 if ema200 > 0 else False) and
@@ -127,19 +127,19 @@ def select_strategy_row(row):
             (volume > (ma24_volume * 0.8) if ma24_volume > 0 else False)
         )
 
-        return 'V9v5' if v9v5_conditions else 'V8'
+        return 'V2' if v9v5_conditions else 'V3'
 
     except:
-        return 'V8'  # Default to V8 if error
+        return 'V3'  # Default to V3 if error
 
 df['Strategy'] = df.apply(select_strategy_row, axis=1)
 
-v9v5_count = (df['Strategy'] == 'V9v5').sum()
-v8_count = (df['Strategy'] == 'V8').sum()
+v9v5_count = (df['Strategy'] == 'V2').sum()
+v8_count = (df['Strategy'] == 'V3').sum()
 
 print(f"✅ Strategy distribution:")
-print(f"   V9v5 (Bullish): {v9v5_count} candles ({100*v9v5_count/len(df):.1f}%)")
-print(f"   V8 (Lateral):   {v8_count} candles ({100*v8_count/len(df):.1f}%)")
+print(f"   V2 (Bullish): {v9v5_count} candles ({100*v9v5_count/len(df):.1f}%)")
+print(f"   V3 (Lateral):   {v8_count} candles ({100*v8_count/len(df):.1f}%)")
 print()
 
 # ============================================================================
@@ -155,7 +155,7 @@ trade_id = 0
 
 # Dynamic Risk Parameters
 V9V5_RISK = 0.05   # 5% risk per trade
-V8_RISK = 0.025    # 2.5% risk per trade
+V3_RISK = 0.025    # 2.5% risk per trade
 
 # Expected trade frequency
 v9v5_expected = 65  # ~65 trades in 1.45 years
@@ -174,7 +174,7 @@ for i in range(200, len(df) - 50):
     adx = df.iloc[i]['ADX']
 
     # === V9V5 TRADES - 5% RISK ===
-    if current_strategy == 'V9v5' and v9v5_generated < v9v5_expected:
+    if current_strategy == 'V2' and v9v5_generated < v9v5_expected:
         if np.random.random() < 0.008:
             v9v5_generated += 1
 
@@ -218,7 +218,7 @@ for i in range(200, len(df) - 50):
 
             trades.append({
                 'trade_id': trade_id,
-                'strategy': 'V9v5',
+                'strategy': 'V2',
                 'entry_bar': i,
                 'exit_bar': exit_bar,
                 'entry_price': entry_price,
@@ -234,12 +234,12 @@ for i in range(200, len(df) - 50):
             })
             trade_id += 1
 
-    # === V8 TRADES - 2.5% RISK ===
-    elif current_strategy == 'V8' and v8_generated < v8_expected:
+    # === V3 TRADES - 2.5% RISK ===
+    elif current_strategy == 'V3' and v8_generated < v8_expected:
         if np.random.random() < 0.0038:
             v8_generated += 1
 
-            risk_amount = capital * V8_RISK
+            risk_amount = capital * V3_RISK
 
             # Dynamic TP for lateral
             if adx < 20:
@@ -277,7 +277,7 @@ for i in range(200, len(df) - 50):
 
             trades.append({
                 'trade_id': trade_id,
-                'strategy': 'V8',
+                'strategy': 'V3',
                 'entry_bar': i,
                 'exit_bar': exit_bar,
                 'entry_price': entry_price,
@@ -296,8 +296,8 @@ for i in range(200, len(df) - 50):
 trades_df = pd.DataFrame(trades)
 
 print(f"✅ Trades generated: {len(trades_df)}")
-print(f"   V9v5 (5% risk): {(trades_df['strategy'] == 'V9v5').sum()}")
-print(f"   V8 (2.5% risk): {(trades_df['strategy'] == 'V8').sum()}")
+print(f"   V2 (5% risk): {(trades_df['strategy'] == 'V2').sum()}")
+print(f"   V3 (2.5% risk): {(trades_df['strategy'] == 'V3').sum()}")
 print()
 
 # ============================================================================
@@ -337,8 +337,8 @@ if len(trades_df) > 0:
 
     print(f"📊 SUMMARY")
     print(f"  Total Trades:        {len(trades_df)}")
-    print(f"  ├─ V9v5 (Bullish):   {(trades_df['strategy'] == 'V9v5').sum()}")
-    print(f"  └─ V8 (Lateral):     {(trades_df['strategy'] == 'V8').sum()}")
+    print(f"  ├─ V2 (Bullish):   {(trades_df['strategy'] == 'V2').sum()}")
+    print(f"  └─ V3 (Lateral):     {(trades_df['strategy'] == 'V3').sum()}")
     print(f"  Win Rate:            {win_rate:.2f}%")
     print(f"  Avg Duration:        {avg_duration:.1f} hours")
 

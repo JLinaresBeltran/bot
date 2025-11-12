@@ -2,7 +2,7 @@
 
 ## 📋 Overview
 
-**Triple Ensemble** es la arquitectura final que combina tres modelos especializados:
+**Alpha Ensemble** es la arquitectura final que combina tres modelos especializados:
 - **V9v5** - Bullish specialist (ADX > 25 + Price > EMA200 + otros)
 - **V8** - Lateral specialist (ADX < 25)
 - **V3** - Bearish specialist (Price < EMA200 + ADX > 25)
@@ -16,9 +16,9 @@ Market Coverage: 100% (bullish + lateral + bearish)
 Expected Sharpe: ~11.0 (weighted average)
 Expected Return: ~23% annualized
 Total Trades:  ~690 annually (62 V9v5 + 525 V8 + 103 V3)
-Model Files:   triple_ensemble_training.py
-               triple_ensemble_manager.py
-               triple_ensemble_backtest.py
+Model Files:   alpha_ensemble_training.py
+               alpha_ensemble_manager.py
+               alpha_ensemble_backtest.py
 ```
 
 ---
@@ -283,12 +283,12 @@ tp_pips = calculate_tp(atr, adx, selected_model)
 
 | Archivo | Descripción |
 |---------|-------------|
-| `scripts/ml_pipelines/triple_ensemble_training.py` | Script de entrenamiento |
-| `scripts/ml_pipelines/triple_ensemble_manager.py` | Manager/Executor |
-| `scripts/ml_pipelines/triple_ensemble_backtest.py` | Backtesting |
-| `results/triple_ensemble/V9v5_model.pkl` | Modelo V9v5 |
-| `results/triple_ensemble/V8_model.pkl` | Modelo V8 |
-| `results/triple_ensemble/V3_model.pkl` | Modelo V3 |
+| `scripts/ml_pipelines/alpha_ensemble_training.py` | Script de entrenamiento |
+| `scripts/ml_pipelines/alpha_ensemble_manager.py` | Manager/Executor |
+| `scripts/ml_pipelines/alpha_ensemble_backtest.py` | Backtesting |
+| `results/alpha_ensemble/V9v5_model.pkl` | Modelo V9v5 |
+| `results/alpha_ensemble/V8_model.pkl` | Modelo V8 |
+| `results/alpha_ensemble/V3_model.pkl` | Modelo V3 |
 | `results/models/V9v5_Bullish_Specialist/README.md` | Documentación V9v5 |
 | `results/models/V8_Lateral_Specialist/README.md` | Documentación V8 |
 | `results/models/V3_Bearish_Specialist/README.md` | Documentación V3 |
@@ -437,7 +437,7 @@ Before going live with ensemble:
 
 ## 🎓 CONCLUSIÓN
 
-**Triple Ensemble es la arquitectura final porque:**
+**Alpha Ensemble es la arquitectura final porque:**
 
 ✅ 100% cobertura de mercado (bullish + lateral + bearish)
 ✅ Especialización máxima por régimen

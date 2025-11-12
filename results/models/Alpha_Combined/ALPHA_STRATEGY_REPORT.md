@@ -306,7 +306,7 @@ while trading_active:
 
 - [x] V9v5 validated and restored (Sharpe 14.67)
 - [x] V8 validated unchanged (Sharpe 11.56)
-- [x] Dual strategy logic designed
+- [x] Alpha strategy logic designed
 - [x] Combined metrics calculated (156 trades, Sharpe 12.81)
 - [x] Capital allocation defined (35% V9v5, 65% V8)
 - [x] Market regime scenarios documented
@@ -337,7 +337,7 @@ Success Criteria:
 
 ```
 Core Configuration:
-  ✅ dual_strategy_config.py
+  ✅ alpha_strategy_config.py
      └─ DualStrategySelector, CapitalAllocation, Metrics
 
 Models (Production Ready):
@@ -345,7 +345,7 @@ Models (Production Ready):
   ✅ ml_trading_pipeline_eth_final_v8_dynamic_sltp.py (V8)
 
 Documentation:
-  ✅ DUAL_STRATEGY_FINAL_REPORT.md (this file)
+  ✅ ALPHA_STRATEGY_FINAL_REPORT.md (this file)
   ✅ ANALISIS_RELAJACION_FILTROS_V9v5.md (lessons learned)
   ✅ ANALISIS_V8_VS_CAMBIOS_PROPUESTOS.md (no conflicts)
 
@@ -396,7 +396,7 @@ Paper Trading Prep:
 4. ✅ Clear regime-based switching logic
 5. ✅ Comprehensive documentation
 
-**Proceed with Phase 13 Paper Trading using Dual Strategy**
+**Proceed with Phase 13 Paper Trading using Alpha Strategy**
 
 ```
 V9v5 (Bullish): Sharpe 14.67, Trades 90/year

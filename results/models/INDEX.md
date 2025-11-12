@@ -11,7 +11,7 @@ results/models/
 ├── V8_Lateral_Specialist/                ← Especialista en mercados laterales
 ├── V9v5_Bullish_Specialist/              ← Especialista en mercados alcistas
 ├── V3_Bearish_Specialist/                ← Especialista en mercados bajistas
-├── Triple_Ensemble_Combined/             ← Resultados del ensemble combinado
+├── Alpha_Combined/             ← Resultados del ensemble combinado
 └── INDEX.md                              ← Este archivo
 ```
 
@@ -204,7 +204,7 @@ results/models/
 
 ### 6️⃣ TRIPLE ENSEMBLE COMBINED
 
-**Ubicación:** `Triple_Ensemble_Combined/`
+**Ubicación:** `Alpha_Combined/`
 
 **Descripción:** Resultados del ensemble completo combinando V9v5 (bullish) + V8 (lateral) + V3 (bearish) con selección automática de modelo por régimen de mercado.
 
@@ -263,7 +263,7 @@ else:
 - Ver tabla comparativa en `COMPARATIVE_ANALYSIS.md` (root de results/models)
 
 ### Para Entender la Integración del Ensemble
-- Leer `Triple_Ensemble_Combined/README.md`
+- Leer `Alpha_Combined/README.md`
 - Revisar lógica de selección en `selection_logic.md`
 
 ### Para Reproducir Resultados

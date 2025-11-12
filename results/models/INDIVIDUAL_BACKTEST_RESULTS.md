@@ -227,7 +227,7 @@ TOTAL ESPERADO:
 - ✅ 525 trades anuales
 - ⚠️ Win rate bajo (38.63%) pero compensado por volumen
 
-### Dual Strategy Viabilidad
+### Alpha Strategy Viabilidad
 
 ✅ **SÍ, es viable**
 

@@ -12,11 +12,11 @@
 Before starting Phase 13, verify:
 
 ```
-✅ V9v5 model: scripts/ml_pipelines/ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py
+✅ V2 model: scripts/ml_pipelines/ml_trading_pipeline_eth_v2_bullish_specialist.py
    └─ Filters: ADX > 25, Price > EMA200, MACD > 0, RSI < 80, Volume > 0.8
    └─ Expected: Sharpe 14.67, 90 trades/2y, Win Rate 63.24%
 
-✅ V8 model: scripts/ml_pipelines/ml_trading_pipeline_eth_final_v8_dynamic_sltp.py
+✅ V3 model: scripts/ml_pipelines/ml_trading_pipeline_eth_v3_lateral_specialist.py
    └─ Smart Filter: ADX > 30 blocks new entries
    └─ Expected: Sharpe 11.56, 200+ trades/2y, Win Rate 38.63%
 
@@ -58,11 +58,11 @@ print(f'ADX: {df[\"adx\"].iloc[-1]:.1f}')
 
 echo "Current Market: $CURRENT_ADX"
 
-# Generate V9v5 signals
-python3 scripts/ml_pipelines/ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py > logs/v9v5_$(date +%Y%m%d).log
+# Generate V2 signals
+python3 scripts/ml_pipelines/ml_trading_pipeline_eth_v2_bullish_specialist.py > logs/v9v5_$(date +%Y%m%d).log
 
-# Generate V8 signals
-python3 scripts/ml_pipelines/ml_trading_pipeline_eth_final_v8_dynamic_sltp.py > logs/v8_$(date +%Y%m%d).log
+# Generate V3 signals
+python3 scripts/ml_pipelines/ml_trading_pipeline_eth_v3_lateral_specialist.py > logs/v8_$(date +%Y%m%d).log
 
 # Determine which model to use
 python3 -c "
@@ -94,7 +94,7 @@ echo "Signal generation complete."
    ├─ Timestamp
    ├─ Entry Price
    ├─ Position Size (2% risk)
-   ├─ Strategy (V9v5 or V8)
+   ├─ Strategy (V2 or V3)
    ├─ TP Target
    └─ SL Target
 ```
@@ -151,8 +151,8 @@ End of Week Tasks:
    └─ Profit factor (target: > 1.3)
 
 2. Compare vs backtest:
-   ├─ V9v5 trades: Expected ~2 per week
-   ├─ V8 trades: Expected ~3-4 per week
+   ├─ V2 trades: Expected ~2 per week
+   ├─ V3 trades: Expected ~3-4 per week
    └─ Combined: Expected 5-6 per week
 
 3. Analyze regime switching:
@@ -220,7 +220,7 @@ If persists > 1 week: PAUSE and investigate
 
 ```
 Examples:
-- Both V9v5 and V8 generate overlapping signals
+- Both V2 and V3 generate overlapping signals
 - One closes position while other wants to enter
 - TP/SL from different models conflict
 
@@ -261,8 +261,8 @@ scalpingBot/
 │
 └── scripts/
     ├── ml_pipelines/
-    │   ├── ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py
-    │   └── ml_trading_pipeline_eth_final_v8_dynamic_sltp.py
+    │   ├── ml_trading_pipeline_eth_v2_bullish_specialist.py
+    │   └── ml_trading_pipeline_eth_v3_lateral_specialist.py
     ├── dual_strategy_config.py
     └── utils/
         └── dynamic_sltp.py
@@ -303,8 +303,8 @@ Criterion 5: Profit Factor
 ├─ Status: PASS if > 1.3
 
 Criterion 6: Model Behavior
-├─ V9v5 should trade ~8-10 times
-├─ V8 should trade ~12-18 times
+├─ V2 should trade ~8-10 times
+├─ V3 should trade ~12-18 times
 ├─ No conflicts detected
 ├─ Status: PASS if no issues
 
@@ -318,7 +318,7 @@ Overall Decision:
 
 ## 📞 TROUBLESHOOTING
 
-### Problem: No V9v5 Signals Generated
+### Problem: No V2 Signals Generated
 
 ```
 Cause: ADX < 25 most of the time
@@ -326,14 +326,14 @@ Cause: ADX < 25 most of the time
        This is NORMAL, not a problem
 
 Action:
-  - Expect V9v5 to be inactive most weeks
-  - V8 should be generating signals instead
+  - Expect V2 to be inactive most weeks
+  - V3 should be generating signals instead
   - This indicates market regime correctly detected
 
 Verdict: EXPECTED BEHAVIOR
 ```
 
-### Problem: V9v5 and V8 Both Generate Signals
+### Problem: V2 and V3 Both Generate Signals
 
 ```
 Cause: Possible overlap at ADX boundary (24-26 range)
@@ -341,8 +341,8 @@ Cause: Possible overlap at ADX boundary (24-26 range)
 
 Action:
   - Check ADX value exactly
-  - If ADX > 25.0: V9v5 priority (it's specialist)
-  - If conflict: V9v5 takes precedence
+  - If ADX > 25.0: V2 priority (it's specialist)
+  - If conflict: V2 takes precedence
 
 Verdict: NORMAL, manage with priority logic
 ```
@@ -381,7 +381,7 @@ Verdict: EXPECTED VARIANCE, CONTINUE
 ## 📈 TRACKING SPREADSHEET TEMPLATE
 
 ```
-Date       | V9v5 | V8 | Entry | Exit | PnL  | Win? | Drawdown | Sharpe | Notes
+Date       | V2 | V3 | Entry | Exit | PnL  | Win? | Drawdown | Sharpe | Notes
 -----------|------|-----|-------|------|------|------|----------|--------|--------
 2025-11-17 | -    | ✓   | 3850  | 3862 | +$34 | YES  | -0.5%    | 12.5   | Normal
 2025-11-18 | ✓    | -   | 3870  | 3855 | -$42 | NO   | -2.1%    | 8.3    | ADX>25
@@ -393,8 +393,8 @@ Date       | V9v5 | V8 | Entry | Exit | PnL  | Win? | Drawdown | Sharpe | Notes
 
 ## ✅ FINAL CHECKLIST - READY TO LAUNCH
 
-- [ ] V9v5 model parameters verified
-- [ ] V8 model parameters verified
+- [ ] V2 model parameters verified
+- [ ] V3 model parameters verified
 - [ ] Dual strategy config reviewed
 - [ ] Testnet/Paper account prepared
 - [ ] Journal template printed/ready

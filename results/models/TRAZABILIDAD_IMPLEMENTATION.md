@@ -59,9 +59,9 @@ results/models/
 │   └── tests/                               ✅ NUEVO
 │       └── TEST_INDEX.md                    ✅ NUEVO
 │
-└── Triple_Ensemble_Combined/
+└── Alpha_Combined/
     ├── README.md                            (Documentación del ensemble)
-    ├── DUAL_STRATEGY_REPORT.md              (Análisis del ensemble)
+    ├── ALPHA_STRATEGY_REPORT.md              (Análisis del ensemble)
     └── EXECUTIVE_SUMMARY.md                 (Resumen ejecutivo)
 ```
 

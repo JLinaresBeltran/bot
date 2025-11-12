@@ -10,11 +10,11 @@ Se encontraron **12 archivos** en la raíz del proyecto que deberían ser organi
 ├── BACKTESTING_INDIVIDUAL_MODELS.md
 ├── BACKTESTING_V2_BASELINE.md
 ├── CLAUDE.md
-├── DUAL_STRATEGY_FINAL_REPORT.md
+├── ALPHA_STRATEGY_FINAL_REPORT.md
 ├── PHASE_13_BACKTESTING_REPORT.md
 ├── PHASE_13_FINAL_CONFIGURATION.md
 ├── PHASE_13_SETUP_INSTRUCTIONS.md
-├── RESUMEN_EJECUTIVO_DUAL_STRATEGY.md
+├── RESUMEN_EJECUTIVO_ALPHA_STRATEGY.md
 ├── VISUALIZATION_GUIDE.md
 ├── backtest_v9v5_10k_results.csv
 └── training_log.txt
@@ -65,18 +65,18 @@ Se encontraron **12 archivos** en la raíz del proyecto que deberían ser organi
 
 ---
 
-### 📊 **MOVER A `results/models/Triple_Ensemble_Combined/`**
+### 📊 **MOVER A `results/models/Alpha_Combined/`**
 
-**6. `DUAL_STRATEGY_FINAL_REPORT.md`**
+**6. `ALPHA_STRATEGY_FINAL_REPORT.md`**
 - **Contenido:** Reporte de estrategia dual V9v5+V8
-- **Mejor ubicación:** `results/models/Triple_Ensemble_Combined/`
-- **Nombre sugerido:** `DUAL_STRATEGY_REPORT.md`
+- **Mejor ubicación:** `results/models/Alpha_Combined/`
+- **Nombre sugerido:** `ALPHA_STRATEGY_REPORT.md`
 - **Razón:** Parte de la arquitectura del ensemble
 - **Acción:** MOVER + RENOMBRAR
 
-**7. `RESUMEN_EJECUTIVO_DUAL_STRATEGY.md`**
+**7. `RESUMEN_EJECUTIVO_ALPHA_STRATEGY.md`**
 - **Contenido:** Resumen ejecutivo de la estrategia dual
-- **Mejor ubicación:** `results/models/Triple_Ensemble_Combined/`
+- **Mejor ubicación:** `results/models/Alpha_Combined/`
 - **Nombre sugerido:** `EXECUTIVE_SUMMARY.md`
 - **Razón:** Resumen de ensemble
 - **Acción:** MOVER + RENOMBRAR
@@ -131,8 +131,8 @@ Se encontraron **12 archivos** en la raíz del proyecto que deberían ser organi
 | BACKTESTING_V2_BASELINE.md | RAÍZ | V2_Alpha_Baseline/ | MOVER | Media |
 | BACKTESTING_INDIVIDUAL_MODELS.md | RAÍZ | results/models/ | MOVER | Alta |
 | ANALISIS_RELAJACION_FILTROS_V9v5.md | RAÍZ | V9v5_Bullish_Specialist/ | MOVER | Alta |
-| DUAL_STRATEGY_FINAL_REPORT.md | RAÍZ | Triple_Ensemble_Combined/ | MOVER | Alta |
-| RESUMEN_EJECUTIVO_DUAL_STRATEGY.md | RAÍZ | Triple_Ensemble_Combined/ | MOVER | Alta |
+| ALPHA_STRATEGY_FINAL_REPORT.md | RAÍZ | Alpha_Combined/ | MOVER | Alta |
+| RESUMEN_EJECUTIVO_ALPHA_STRATEGY.md | RAÍZ | Alpha_Combined/ | MOVER | Alta |
 | PHASE_13_BACKTESTING_REPORT.md | RAÍZ | docs/ | MOVER | Baja |
 | PHASE_13_FINAL_CONFIGURATION.md | RAÍZ | docs/ | MOVER | Baja |
 | PHASE_13_SETUP_INSTRUCTIONS.md | RAÍZ | docs/ | MOVER | Baja |
@@ -187,13 +187,13 @@ scalpingBot/
 │   │   ├── V3_Bearish_Specialist/
 │   │   │   └── README.md               ✅ (Nuevo)
 │   │   │
-│   │   └── Triple_Ensemble_Combined/
+│   │   └── Alpha_Combined/
 │   │       ├── README.md               ✅ (Nuevo)
-│   │       ├── DUAL_STRATEGY_REPORT.md (← Mover desde raíz)
-│   │       └── EXECUTIVE_SUMMARY.md    (← Mover desde RESUMEN_EJECUTIVO_DUAL_STRATEGY.md)
+│   │       ├── ALPHA_STRATEGY_REPORT.md (← Mover desde raíz)
+│   │       └── EXECUTIVE_SUMMARY.md    (← Mover desde RESUMEN_EJECUTIVO_ALPHA_STRATEGY.md)
 │   │
-│   ├── triple_ensemble/                (Modelos pkl existentes)
-│   ├── triple_ensemble_backtest/       (Backtest results)
+│   ├── alpha_ensemble/                (Modelos pkl existentes)
+│   ├── alpha_ensemble_backtest/       (Backtest results)
 │   └── ... (otros results existentes)
 │
 ├── scripts/

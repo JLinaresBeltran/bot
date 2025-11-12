@@ -245,7 +245,7 @@ Final: $126,250
 (Pero solo activo 40-50% del tiempo)
 ```
 
-### Scenario 5: Triple Ensemble
+### Scenario 5: Alpha Ensemble
 ```
 Capital: $35k V9v5 + $40k V8 + $25k V3
 Expected: 35×9.14% + 40×14.08% + 25×4.75%
@@ -292,7 +292,7 @@ Final: ~$110,000-125,000
 - Sharpe 4.11, Best drawdown -10.03%
 - Protects capital during downtrends
 
-### 4. **Triple Ensemble** ⭐⭐⭐⭐⭐
+### 4. **Alpha Ensemble** ⭐⭐⭐⭐⭐
 - 100% market coverage
 - Dynamic model selection
 - Expected return ~23%
@@ -336,7 +336,7 @@ TOTAL:            100%
 1. **For Bullish Trading:** Use V9v5 exclusively
 2. **For Lateral Trading:** Use V8 exclusively
 3. **For Hedging:** Use V3 for downside protection
-4. **For Maximum Returns:** Use Triple Ensemble
+4. **For Maximum Returns:** Use Alpha Ensemble
 
 ### **Implementation Priority:**
 

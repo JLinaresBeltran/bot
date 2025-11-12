@@ -1,13 +1,13 @@
 """
 Triple Ensemble Manager for ETH/USDT Trading
 
-Coordinates V5 (Bearish), V9v5 (Bullish), and V8 (Lateral) models
+Coordinates V5 (Legacy), V2 (Bullish), and V3 (Lateral) models
 with non-overlapping regime filters and adaptive position sizing.
 
 Regime Selection:
 - V5 (SHORT): ADX > 30 + Price < EMA200 + EMA50 < EMA200 (bearish markets)
-- V9v5 (LONG): 27 < ADX ≤ 30 + Price > EMA200 + MACD > 0 + RSI < 80 + Vol > 0.8MA (bullish trends)
-- V8 (LONG): ADX ≤ 27 (lateral/consolidation, default fallback)
+- V2 (LONG): 27 < ADX ≤ 30 + Price > EMA200 + MACD > 0 + RSI < 80 + Vol > 0.8MA (bullish trends)
+- V3 (LONG): ADX ≤ 27 (lateral/consolidation, default fallback)
 
 Position Sizing: Uniform 2.5% base with 1.0x-2.0x Kelly multipliers per model
 
@@ -32,7 +32,7 @@ warnings.filterwarnings('ignore')
 class Trade:
     """Single trade record with model attribution"""
     timestamp: str
-    model: str  # "V5", "V9v5", "V8"
+    model: str  # "V5", "V2", "V3"
     entry_price: float
     exit_price: Optional[float] = None
     side: str = "LONG"  # "LONG" or "SHORT"
@@ -117,11 +117,11 @@ class RegimeClassifier:
 
         Non-overlapping filters:
         - V5 (SHORT): ADX > 30 + Price < EMA200 + EMA50 < EMA200
-        - V9v5 (LONG): 27 < ADX ≤ 30 + Price > EMA200 + MACD > 0 + RSI < 80 + Vol > 0.8×MA
-        - V8 (LONG): ADX ≤ 27 (default)
+        - V2 (LONG): 27 < ADX ≤ 30 + Price > EMA200 + MACD > 0 + RSI < 80 + Vol > 0.8×MA
+        - V3 (LONG): ADX ≤ 27 (default)
         """
         if idx < 200:  # Need enough history for indicators
-            return "V8"  # Default to lateral
+            return "V3"  # Default to lateral
 
         row = self.df.iloc[idx]
 
@@ -137,10 +137,10 @@ class RegimeClassifier:
             row['MACD'] > 0 and
             row['RSI'] < 80 and
             row['volume'] > 0.8 * row['Volume_MA24']):
-            return "V9v5"
+            return "V2"
 
         # Default to V8 (Lateral LONG)
-        return "V8"
+        return "V3"
 
     def get_regime_series(self) -> pd.Series:
         """Get regime classification for entire series"""
@@ -172,8 +172,8 @@ class PositionSizeCalculator:
         self.capital = capital
         self.kelly_multipliers = {
             "V5": 1.2,      # Conservative for bearish (Sharpe ~2-3)
-            "V9v5": 1.5,    # Moderate-aggressive for bullish (Sharpe ~14)
-            "V8": 1.3       # Moderate for lateral (Sharpe ~11)
+            "V2": 1.5,    # Moderate-aggressive for bullish (Sharpe ~14)
+            "V3": 1.3       # Moderate for lateral (Sharpe ~11)
         }
 
     def calculate_position_size(self, model: str, atr: float, entry_price: float) -> float:
@@ -193,8 +193,8 @@ class PositionSizeCalculator:
         """Get stop loss ATR multiplier by model"""
         return {
             "V5": 2.0,    # SHORT: SL above entry
-            "V9v5": 1.5,  # LONG: SL below entry
-            "V8": 2.0     # LONG: SL below entry
+            "V2": 1.5,  # LONG: SL below entry
+            "V3": 2.0     # LONG: SL below entry
         }.get(model, 1.5)
 
     def check_exposure_limit(self, open_positions: List[Trade]) -> bool:
@@ -316,7 +316,7 @@ class EnsembleBacktester:
 
             # Generate signal for current regime (simplified for MVP)
             if not current_position and idx % 24 == 0:  # Generate signals every 24 hours
-                if current_regime in ["V5", "V9v5", "V8"] and atr > 0:
+                if current_regime in ["V5", "V2", "V3"] and atr > 0:
                     position_size = self.position_sizer.calculate_position_size(
                         current_regime, atr, current_price
                     )
@@ -402,7 +402,7 @@ class EnsembleBacktester:
 
         # Model breakdown
         model_stats = {}
-        for model in ["V5", "V9v5", "V8"]:
+        for model in ["V5", "V2", "V3"]:
             model_trades = trades_df[trades_df['model'] == model]
             if len(model_trades) > 0:
                 model_stats[model] = {

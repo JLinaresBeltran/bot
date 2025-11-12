@@ -73,9 +73,9 @@ results/models/
 ├── V3_Bearish_Specialist/
 │   ├── PHASE_14_V3_BEARISH_SPECIALIST.md
 │   └── V3_QUICK_REFERENCE.md
-└── Triple_Ensemble_Combined/
-    ├── TRIPLE_ENSEMBLE_PHASE15_RESULTS.md
-    └── TRIPLE_ENSEMBLE_QUICK_SUMMARY.md
+└── Alpha_Combined/
+    ├── ALPHA_PHASE15_RESULTS.md
+    └── ALPHA_QUICK_SUMMARY.md
 ```
 
 ### Historical & Legacy Analysis
@@ -143,7 +143,7 @@ results/models/
 
 ### Para Visualizaciones
 1. `docs/VISUALIZATION_GUIDE.md` - Cómo generar gráficos
-2. `results/models/Triple_Ensemble_Combined/` - Resultados visuales
+2. `results/models/Alpha_Combined/` - Resultados visuales
 
 ### Para Análisis Histórico
 - Ver `docs/LEGACY_ANALYSIS/` para documentación de versiones anteriores

@@ -291,7 +291,7 @@ V9v5 Bullish:         Sharpe 14.67 (17.9× mejor)
 
 V2 General:           Sharpe 0.82
   ↓ (Agregó features laterales + dynamic SL/TP)
-V8 Lateral:           Sharpe 11.56 (14× mejor)
+V3 Lateral:           Sharpe 11.56 (14× mejor)
 
 CONCLUSIÓN: ESPECIALIZACIÓN >> Generalidad
 ```

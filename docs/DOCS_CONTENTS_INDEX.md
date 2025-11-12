@@ -16,8 +16,8 @@ La carpeta **docs/** contiene 33 archivos de documentación relacionados con:
 ### 🎯 REPORTES FINALES Y ANÁLISIS PRINCIPALES (7 archivos)
 
 **Phase Completion Reports:**
-1. **TRIPLE_ENSEMBLE_PHASE15_RESULTS.md** (13K) ⭐
-   - Resultados completos del Triple Ensemble (V9v5, V8, V3)
+1. **ALPHA_PHASE15_RESULTS.md** (13K) ⭐
+   - Resultados completos del Alpha Ensemble (V9v5, V8, V3)
    - Métricas finales de cada modelo
    - Performance del ensemble combinado
    - Expected return ~23% annually
@@ -38,16 +38,16 @@ La carpeta **docs/** contiene 33 archivos de documentación relacionados con:
    - Smart ADX regime filter
 
 5. **PHASE_11_COMPLETION_SUMMARY.txt** (13K)
-   - V9v5 Bullish Specialist analysis
+   - V2 Bullish Specialist analysis
    - Sharpe 14.67 (17.9× vs V2)
    - Entry filters validation
 
 6. **V3_QUICK_REFERENCE.md** (7.3K)
-   - Quick guide para V3 Bearish Specialist
+   - Quick guide para V4 Bearish Specialist
    - Parámetros, métricas, casos de uso
 
 7. **V8_ANALYSIS_SUMMARY.txt** (17K)
-   - Análisis detallado de V8 Lateral Specialist
+   - Análisis detallado de V3 Lateral Specialist
    - Sharpe 11.56, 525 trades/year
    - Smart ADX filter mechanics
 
@@ -58,7 +58,7 @@ La carpeta **docs/** contiene 33 archivos de documentación relacionados con:
 **Phase Development Analysis:**
 1. **PHASE_13_BACKTESTING_REPORT.md** (11K)
    - Validación completa de backtesting Phase 13
-   - Dual strategy performance metrics
+   - Alpha strategy performance metrics
    - Walk-forward validation results
 
 2. **PHASE_13_SETUP_INSTRUCTIONS.md** (10K)
@@ -106,8 +106,8 @@ La carpeta **docs/** contiene 33 archivos de documentación relacionados con:
    - +42.2% improvement in Sharpe
    - Optimization details
 
-5. **TRIPLE_ENSEMBLE_QUICK_SUMMARY.txt** (7.4K)
-   - Resumen rápido del Triple Ensemble
+5. **ALPHA_QUICK_SUMMARY.txt** (7.4K)
+   - Resumen rápido del Alpha Ensemble
    - Quick reference metrics
    - Expected performance
 
@@ -214,7 +214,7 @@ La carpeta **docs/** contiene 33 archivos de documentación relacionados con:
 | V3_V3.1_RESULTS_SUMMARY.txt | 13K | Análisis V3 |
 | V3_2_IMPLEMENTATION_SUMMARY_ES.txt | 13K | Análisis V3 |
 | TRADING_METRICS_DETAILED.md | 12K | Análisis |
-| TRIPLE_ENSEMBLE_PHASE15_RESULTS.md | 13K | Reporte final |
+| ALPHA_PHASE15_RESULTS.md | 13K | Reporte final |
 | PHASE_13_BACKTESTING_REPORT.md | 11K | Phase report |
 | PHASE_13_FINAL_CONFIGURATION.md | 10K | Configuración |
 | PHASE_13_SETUP_INSTRUCTIONS.md | 10K | Instrucciones |
@@ -229,7 +229,7 @@ La carpeta **docs/** contiene 33 archivos de documentación relacionados con:
 | COMBINED_MARKET_ANALYSIS.md | 8.2K | Análisis |
 | README_BINANCE_DOWNLOADER.md | 5.5K | Técnico |
 | V7B_QUICK_SUMMARY.md | 4.0K | Resumen |
-| TRIPLE_ENSEMBLE_QUICK_SUMMARY.txt | 7.4K | Resumen |
+| ALPHA_QUICK_SUMMARY.txt | 7.4K | Resumen |
 | V3_QUICK_REFERENCE.md | 7.3K | Referencia |
 | V8C_FINAL_SUMMARY.txt | 7.8K | Resultados |
 
@@ -238,7 +238,7 @@ La carpeta **docs/** contiene 33 archivos de documentación relacionados con:
 ## 🎯 ARCHIVOS PRINCIPALES POR USO
 
 ### Para Entender el Proyecto Actual
-- **TRIPLE_ENSEMBLE_PHASE15_RESULTS.md** - Estado actual del Triple Ensemble
+- **ALPHA_PHASE15_RESULTS.md** - Estado actual del Alpha Ensemble
 - **PHASE_13_FINAL_CONFIGURATION.md** - Configuración de riesgo dinámico
 - **COMPARATIVE_ANALYSIS.md** (en results/models/) - Comparación de modelos
 
@@ -279,8 +279,8 @@ La carpeta **docs/** contiene 33 archivos de documentación relacionados con:
 ## ✅ ESTADO DE DOCUMENTACIÓN
 
 - ✅ Phase 15 (V3 Optimization) - Completo
-- ✅ Phase 14 (V3 Bearish) - Completo
-- ✅ Phase 13 (Dual Strategy) - Completo
+- ✅ Phase 14 (V4 Bearish) - Completo
+- ✅ Phase 13 (Alpha Strategy) - Completo
 - ✅ Phase 11 (V9v5 Bullish) - Completo
 - ✅ Phases 5-7 (Foundation) - Completo
 - ✅ Technical guides - Completo
@@ -291,7 +291,7 @@ La carpeta **docs/** contiene 33 archivos de documentación relacionados con:
 **Última actualización:** 12 Noviembre, 2025
 
 **Nota:** La mayoría de archivos son análisis históricos de optimizaciones y pruebas. Los archivos principales para el estado actual del proyecto son:
-- TRIPLE_ENSEMBLE_PHASE15_RESULTS.md
+- ALPHA_PHASE15_RESULTS.md
 - PHASE_13_FINAL_CONFIGURATION.md
 - PHASE_13_SETUP_INSTRUCTIONS.md
 - Phase reports específicos (PHASE_14, PHASE_13, etc.)

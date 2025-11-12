@@ -1,10 +1,10 @@
 
 ================================================================================
-TRIPLE ENSEMBLE TRAINING SCRIPT
+ALPHA ENSEMBLE TRAINING SCRIPT
 ================================================================================
 Start time: 2025-11-11 21:01:27.210798
 Data file: /Users/jhonathan/scalpingBot/data/eth_futures_1h_3years.csv
-Output dir: /Users/jhonathan/scalpingBot/results/triple_ensemble/
+Output dir: /Users/jhonathan/scalpingBot/results/alpha_ensemble/
 Train set: 17520 candles (730.0 days)
 Test set: 8760 candles (365.0 days)
 ================================================================================
@@ -21,9 +21,9 @@ STEP 2: Feature Engineering on Training Set...
 --------------------------------------------------------------------------------
     Computing indicators...
 Traceback (most recent call last):
-  File "/Users/jhonathan/scalpingBot/scripts/ml_pipelines/triple_ensemble_training.py", line 454, in <module>
+  File "/Users/jhonathan/scalpingBot/scripts/ml_pipelines/alpha_ensemble_training.py", line 454, in <module>
     train_with_features = engineer_features(train_df)
-  File "/Users/jhonathan/scalpingBot/scripts/ml_pipelines/triple_ensemble_training.py", line 196, in engineer_features
+  File "/Users/jhonathan/scalpingBot/scripts/ml_pipelines/alpha_ensemble_training.py", line 196, in engineer_features
     df['cdl2crows'] = talib.CDL2CROWS(open, high, low, close)
                       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
   File "/Users/jhonathan/scalpingBot/venv/lib/python3.13/site-packages/talib/__init__.py", line 80, in wrapper

@@ -11,8 +11,8 @@ Win Rate:      39.0% (razonable para shorts)
 Features:      86 (V8 base adaptado para patrones bajistas)
 Annual Trades: ~103
 Model File:    ml_trading_pipeline_eth_v3_bearish_dynamic.py
-Modelo:        results/triple_ensemble/V3_model.pkl
-Métricas:      results/triple_ensemble/V3_metrics.json
+Modelo:        results/alpha_ensemble/V3_model.pkl
+Métricas:      results/alpha_ensemble/V3_metrics.json
 ```
 
 ---
@@ -281,8 +281,8 @@ Rentabilidad esperada:
 | Archivo | Descripción |
 |---------|-------------|
 | `scripts/ml_pipelines/ml_trading_pipeline_eth_v3_bearish_dynamic.py` | Código fuente |
-| `results/triple_ensemble/V3_model.pkl` | Modelo entrenado |
-| `results/triple_ensemble/V3_metrics.json` | Métricas JSON |
+| `results/alpha_ensemble/V3_model.pkl` | Modelo entrenado |
+| `results/alpha_ensemble/V3_metrics.json` | Métricas JSON |
 | `docs/PHASE_14_V3_BEARISH_SPECIALIST.md` | Análisis detallado (docs/) |
 | `docs/V3_QUICK_REFERENCE.md` | Guía rápida (docs/) |
 
@@ -297,7 +297,7 @@ python3 scripts/ml_pipelines/ml_trading_pipeline_eth_v3_bearish_dynamic.py
 
 ### 2. Usar en ensemble:
 ```bash
-python3 scripts/ml_pipelines/triple_ensemble_manager.py
+python3 scripts/ml_pipelines/alpha_ensemble_manager.py
 # Automáticamente selecciona V3 cuando:
 # Price < EMA200 AND ADX > 25
 ```

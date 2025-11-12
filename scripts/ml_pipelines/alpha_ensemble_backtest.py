@@ -3,7 +3,7 @@ TRIPLE ENSEMBLE BACKTEST SCRIPT
 ================================
 Ejecuta backtest de los 3 modelos entrenados (V5, V9v5, V8) en el conjunto de test.
 
-Usa modelos guardados en: /Users/jhonathan/scalpingBot/results/triple_ensemble/
+Usa modelos guardados en: /Users/jhonathan/scalpingBot/results/alpha_ensemble/
 
 Genera:
 - Trades output (CSV con cada trade)
@@ -32,8 +32,8 @@ warnings.filterwarnings('ignore')
 # ================================================================================
 
 DATA_FILE = '/Users/jhonathan/scalpingBot/data/eth_futures_1h_3years.csv'
-MODEL_DIR = '/Users/jhonathan/scalpingBot/results/triple_ensemble/'
-OUTPUT_DIR = '/Users/jhonathan/scalpingBot/results/triple_ensemble_backtest/'
+MODEL_DIR = '/Users/jhonathan/scalpingBot/results/alpha_ensemble/'
+OUTPUT_DIR = '/Users/jhonathan/scalpingBot/results/alpha_ensemble_backtest/'
 
 TRAIN_SIZE = 17520  # 2 years
 TEST_SIZE = 8760    # 1 year
@@ -42,8 +42,8 @@ TEST_SIZE = 8760    # 1 year
 BASE_RISK = 0.025  # 2.5%
 KELLY_MULTIPLIERS = {
     'V5': 1.2,
-    'V9v5': 1.5,
-    'V8': 1.3
+    'V2': 1.5,
+    'V3': 1.3
 }
 
 CAPITAL = 10000
@@ -149,10 +149,10 @@ def get_regime(row):
         macd > 0 and
         rsi < 80 and
         vol > 0.8 * vol_ma):
-        return 'V9v5'
+        return 'V2'
 
     # V8: Lateral LONG (default)
-    return 'V8'
+    return 'V3'
 
 # Add regime to test set
 test_with_indicators['regime'] = test_with_indicators.apply(get_regime, axis=1)
@@ -170,7 +170,7 @@ print("-" * 80)
 models = {}
 model_feature_cols = {}
 
-for model_name in ['V5', 'V9v5', 'V8']:
+for model_name in ['V5', 'V2', 'V3']:
     try:
         model_path = f"{MODEL_DIR}{model_name}_model.pkl"
         with open(model_path, 'rb') as f:
@@ -206,7 +206,7 @@ timestamps = [test_with_indicators.iloc[0]['timestamp']]
 
 prev_regime = None
 regime_changes = 0
-signal_count = {m: 0 for m in ['V5', 'V9v5', 'V8']}
+signal_count = {m: 0 for m in ['V5', 'V2', 'V3']}
 
 for idx in range(len(test_with_indicators)):
     row = test_with_indicators.iloc[idx]
@@ -253,7 +253,7 @@ for idx in range(len(test_with_indicators)):
     # Generate trading signals
     if not current_position and idx > 200 and atr > 0:
         # Simple signal: generate trades at regime boundaries
-        if regime in ['V5', 'V9v5', 'V8'] and idx % 24 == 0:  # Signal every 24 hours
+        if regime in ['V5', 'V2', 'V3'] and idx % 24 == 0:  # Signal every 24 hours
             side = 'SHORT' if regime == 'V5' else 'LONG'
             kelly_mult = KELLY_MULTIPLIERS.get(regime, 1.0)
             position_size = (CAPITAL * BASE_RISK * kelly_mult) / (atr * (1.5 if side == 'LONG' else 2.0))
@@ -368,7 +368,7 @@ else:
 
     # Model breakdown
     model_stats = {}
-    for model in ['V5', 'V9v5', 'V8']:
+    for model in ['V5', 'V2', 'V3']:
         model_trades = trades_df[trades_df['model'] == model]
         if len(model_trades) > 0:
             model_stats[model] = {

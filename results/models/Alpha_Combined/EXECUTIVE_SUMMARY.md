@@ -65,7 +65,7 @@ V8:   65% ($6,500)  - More trades, solid Sharpe
 Método Original: Relajar V9v5 filtros
 Resultado: FRACASÓ (Sharpe colapsa a -7.32)
 
-Método Final: Usar Dual Strategy
+Método Final: Usar Alpha Strategy
 Resultado: ✅ 156 trades esperados (+77%)
 ```
 
@@ -91,7 +91,7 @@ DUAL Combined: 100% (cualquier régimen)
 
 ### ✅ Completado (Hoy)
 
-1. **Dual Strategy Configuration** creada
+1. **Alpha Strategy Configuration** creada
 2. **V9v5** validado con Sharpe 14.67
 3. **V8** validado con Sharpe 11.56
 4. **Lógica de switching** implementada
@@ -118,7 +118,7 @@ Semana 3-4:
 Live Trading:
 ├─ Capital inicial: $1,000
 ├─ Risk per trade: 2%
-├─ Dual strategy V8 + V9v5
+├─ Alpha strategy V8 + V9v5
 └─ Escalar a $5k después 3 meses
 ```
 
@@ -129,7 +129,7 @@ Live Trading:
 ### Core Implementation
 
 ```
-✅ scripts/dual_strategy_config.py
+✅ scripts/alpha_strategy_config.py
    └─ DualStrategySelector class
    └─ CapitalAllocation class
    └─ DualStrategyMetrics class
@@ -144,10 +144,10 @@ Live Trading:
 ### Documentation
 
 ```
-✅ DUAL_STRATEGY_FINAL_REPORT.md
+✅ ALPHA_STRATEGY_FINAL_REPORT.md
    └─ Reporte completo con métricas
 
-✅ RESUMEN_EJECUTIVO_DUAL_STRATEGY.md
+✅ RESUMEN_EJECUTIVO_ALPHA_STRATEGY.md
    └─ Este documento
 
 ✅ ANALISIS_RELAJACION_FILTROS_V9v5.md
@@ -166,7 +166,7 @@ Live Trading:
 
 ### Checklist Completado
 
-- [x] Dual strategy configuration implemented
+- [x] Alpha strategy configuration implemented
 - [x] V9v5 original metrics validated (Sharpe 14.67)
 - [x] V8 metrics validated (Sharpe 11.56)
 - [x] Combined metrics calculated (156 trades, Sharpe 12.81)
@@ -277,7 +277,7 @@ Resultado Original:
   ❌ FRACASÓ (Sharpe -7.32)
 
 Solución Final:
-  "Usar Dual Strategy (V9v5 + V8)"
+  "Usar Alpha Strategy (V9v5 + V8)"
 
 Resultado Final:
   ✅ SUCCESS (156 trades, Sharpe 12.81)

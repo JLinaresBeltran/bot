@@ -1,4 +1,4 @@
-# V3 Bearish Specialist - Quick Reference
+# V4 Bearish Specialist - Quick Reference
 
 ## 🎯 En Una Línea
 
@@ -113,7 +113,7 @@ ADX_DROP_THRESHOLD = 5             # Si ADX cae 5+ puntos
 
 ---
 
-## 🧩 Integración Dual Strategy
+## 🧩 Integración Alpha Strategy
 
 ```
 ┌─ Obtener precio, EMA200, ADX, MACD, RSI actuales

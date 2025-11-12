@@ -13,7 +13,7 @@ Sirve como referencia histórica para entender:
 
 ## 📁 ESTRUCTURA
 
-### 🔵 V3_SERIES/ - Variantes de V3 Bearish Specialist
+### 🔵 V3_SERIES/ - Variantes de V4 Bearish Specialist
 
 Documentación de las diferentes versiones de V3 probadas:
 
@@ -61,7 +61,7 @@ Análisis de la serie V4 que fue descartada en favor de especialización (V8, V9
 
 **Estado Actual:** Serie V4 descartada - especialización (V8, V9v5, V3) es 14-17x mejor
 
-### 🟡 V8_VARIANTS/ - Variantes de V8 Lateral Specialist
+### 🟡 V8_VARIANTS/ - Variantes de V3 Lateral Specialist
 
 Documentación de variantes alternativas de V8 que fueron probadas pero rechazadas:
 
@@ -86,13 +86,13 @@ Documentación de variantes alternativas de V8 que fueron probadas pero rechazad
    - Lecciones: Fibonacci features y Smart ADX Filter
 
 2. **PHASE_11_COMPLETION_SUMMARY.txt**
-   - V9v5 Bullish Specialist initial analysis
+   - V2 Bullish Specialist initial analysis
    - Phase 11 completion report
    - Entry filters validation
 
 3. **PHASE_13_BACKTESTING_REPORT.md**
    - Validación de backtesting Phase 13
-   - Dual strategy performance
+   - Alpha strategy performance
    - Walk-forward validation
 
 4. **PHASE_15_COMPLETION_SUMMARY.md**
@@ -122,7 +122,7 @@ Documentación de variantes alternativas de V8 que fueron probadas pero rechazad
 - V8 (Lateral Specialist)
 - V9v5 (Bullish Specialist)
 - V3.1 (Bearish Specialist - Optimized)
-- Triple Ensemble Combined
+- Alpha Ensemble Combined
 
 → Documentación en: `results/models/`
 

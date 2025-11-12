@@ -11,8 +11,8 @@ Win Rate:      63.24% (MÁS ALTO DEL ENSEMBLE)
 Features:      85 (V2 base 70 + 15 bullish-specific)
 Annual Trades: ~62 (high precision, low frequency)
 Model File:    ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py
-Modelo:        results/triple_ensemble/V9v5_model.pkl
-Métricas:      results/triple_ensemble/V9v5_metrics.json
+Modelo:        results/alpha_ensemble/V9v5_model.pkl
+Métricas:      results/alpha_ensemble/V9v5_metrics.json
 ```
 
 ---
@@ -267,8 +267,8 @@ El secreto es la CALIDAD extrema.
 | Archivo | Descripción |
 |---------|-------------|
 | `scripts/ml_pipelines/ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py` | Código fuente |
-| `results/triple_ensemble/V9v5_model.pkl` | Modelo entrenado |
-| `results/triple_ensemble/V9v5_metrics.json` | Métricas JSON |
+| `results/alpha_ensemble/V9v5_model.pkl` | Modelo entrenado |
+| `results/alpha_ensemble/V9v5_metrics.json` | Métricas JSON |
 | `docs/ANALISIS_RELAJACION_FILTROS_V9v5.md` | Análisis de filtros (docs/) |
 
 ---
@@ -282,7 +282,7 @@ python3 scripts/ml_pipelines/ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py
 
 ### 2. Usar en ensemble:
 ```bash
-python3 scripts/ml_pipelines/triple_ensemble_manager.py
+python3 scripts/ml_pipelines/alpha_ensemble_manager.py
 # Automáticamente selecciona V9v5 cuando:
 # ADX>25 AND Price>EMA200 AND MACD>0 AND RSI<80 AND Volume>0.8×MA24
 ```

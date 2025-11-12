@@ -11,8 +11,8 @@ Features:      87 (V2 base 70 + 12 adicionales + 5 Fibonacci)
 Win Rate:      38.63% (pero alto volume)
 Annual Trades: ~525
 Model File:    ml_trading_pipeline_eth_final_v8_dynamic_sltp.py
-Modelo:        results/triple_ensemble/V8_model.pkl
-Métricas:      results/triple_ensemble/V8_metrics.json
+Modelo:        results/alpha_ensemble/V8_model.pkl
+Métricas:      results/alpha_ensemble/V8_metrics.json
 ```
 
 ---
@@ -195,8 +195,8 @@ MEJOR SCENARIO con 14.08% return:
 | Archivo | Descripción |
 |---------|-------------|
 | `scripts/ml_pipelines/ml_trading_pipeline_eth_final_v8_dynamic_sltp.py` | Código fuente |
-| `results/triple_ensemble/V8_model.pkl` | Modelo entrenado |
-| `results/triple_ensemble/V8_metrics.json` | Métricas JSON |
+| `results/alpha_ensemble/V8_model.pkl` | Modelo entrenado |
+| `results/alpha_ensemble/V8_metrics.json` | Métricas JSON |
 | `docs/PHASE7_REGIME_FILTER_ANALYSIS.md` | Análisis detallado (docs/) |
 
 ---
@@ -210,7 +210,7 @@ python3 scripts/ml_pipelines/ml_trading_pipeline_eth_final_v8_dynamic_sltp.py
 
 ### 2. Usar en ensemble:
 ```bash
-python3 scripts/ml_pipelines/triple_ensemble_manager.py
+python3 scripts/ml_pipelines/alpha_ensemble_manager.py
 # Automáticamente selecciona V8 cuando ADX < 25 (si V9v5 y V3 no califican)
 ```
 

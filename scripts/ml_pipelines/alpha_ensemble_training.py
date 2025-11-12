@@ -1,7 +1,7 @@
 """
 TRIPLE ENSEMBLE TRAINING SCRIPT
 ================================
-Entrena V5, V9v5, y V8 en 3 años de datos con 5-fold TimeSeriesSplit.
+Entrena V5, V2, y V3 en 3 años de datos con 5-fold TimeSeriesSplit.
 Guardar modelos entrenados + métricas para backtesting.
 
 Modelos:
@@ -473,14 +473,14 @@ if v5_result:
 print("\n\nTraining V9v5 (Bullish LONG)...")
 v9v5_result = train_model('V9v5_BULLISH', train_df, filter_v9v5_bullish)
 if v9v5_result:
-    results['V9v5'] = v9v5_result
+    results['V2'] = v9v5_result
     print(f"✓ V9v5 trained successfully")
 
 # V8 - Lateral
 print("\n\nTraining V8 (Lateral LONG)...")
 v8_result = train_model('V8_LATERAL', train_df, filter_v8_lateral)
 if v8_result:
-    results['V8'] = v8_result
+    results['V3'] = v8_result
     print(f"✓ V8 trained successfully")
 
 # ================================================================================

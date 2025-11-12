@@ -200,12 +200,12 @@ accuracy (42-74%). Largest model due to more data. Best generalizing performance
 
 ## COMPARISON TO DUAL STRATEGY (V9v5 + V8)
 
-From CLAUDE.md, the previous Dual Strategy achieved:
+From CLAUDE.md, the previous Alpha Strategy achieved:
 - **Sharpe Ratio**: 8.48 (with $10k backtesting framework)
 - **Win Rate**: 61.04%
 - **Return**: +30.83%
 
-### Triple Ensemble vs Dual Strategy
+### Alpha Ensemble vs Alpha Strategy
 ```
                   Dual (V9v5+V8)    Triple (V5+V9v5+V8)    Change
 Sharpe Ratio            8.48              0.78           -90.8% ⚠️
@@ -236,7 +236,7 @@ Max Drawdown          (not reported)     -13.03%          (measured)
 
 ### Models Saved
 ```
-/results/triple_ensemble/
+/results/alpha_ensemble/
 ├── V5_model.pkl              (2.0 MB)  XGBoost binary classifier
 ├── V5_metrics.json           (1 KB)    Training fold metrics
 ├── V9v5_model.pkl            (1.5 MB)
@@ -247,7 +247,7 @@ Max Drawdown          (not reported)     -13.03%          (measured)
 
 ### Backtest Output
 ```
-/results/triple_ensemble_backtest/
+/results/alpha_ensemble_backtest/
 ├── trades.csv                (28 KB)   All 162 trades with details
 └── metrics.json              (2 KB)    Consolidated metrics
 ```
@@ -337,7 +337,7 @@ Max Drawdown          (not reported)     -13.03%          (measured)
 
 ## CONCLUSION
 
-The **Triple Ensemble architecture successfully integrated three specialized models** with
+The **Alpha Ensemble architecture successfully integrated three specialized models** with
 non-overlapping regime filters, generating **162 trades with +12.11% return** over the
 forward test period.
 

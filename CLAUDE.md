@@ -10,10 +10,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 COMPLETED MILESTONES:
 ✅ Phase 5-7:   Lateral Markets Foundation (V7B, Sharpe +42%)
 ✅ Phase 8-9:   V8 Production Model (Dynamic SL/TP, 87% return)
-✅ Phase 11:    V9v5 Bullish Specialist (Sharpe 14.67)
-✅ Phase 12:    Dual Strategy Architecture & Optimization
-✅ Phase 13:    Dual Strategy Paper Trading Preparation
-✅ Phase 14:    V3 Bearish Specialist Implementation (Sharpe 4.11)
+✅ Phase 11:    V2 Bullish Specialist (Sharpe 14.67)
+✅ Phase 12:    Alpha Strategy Architecture & Optimization
+✅ Phase 13:    Alpha Strategy Paper Trading Preparation
+✅ Phase 14:    V4 Bearish Specialist Implementation (Sharpe 4.11)
 ✅ Phase 15:    V3 Optimization (V3.1 & V3.2 Implementation)
 ✅ Phase 16:    Trazabilidad Implementation & Project Organization ← CURRENT
 
@@ -90,7 +90,7 @@ TRIPLE STRATEGY COMBINED:
    - Dynamic risk (5% V9v5, 2.5% V8): +30.83% return (+258% improvement)
    - **Key:** More capital to high-Sharpe model (V9v5)
 
-4. **Dual Strategy Architecture**
+4. **Alpha Strategy Architecture**
    - Selection Logic: if (ADX>25 AND Price>EMA200 AND MACD>0 AND RSI<80 AND Vol>0.8MA) → V9v5, else V8
    - No conflicts: Clear regime separation at ADX=25 threshold
    - Early exits critical: V8 uses 57% early exits for regime changes
@@ -149,7 +149,7 @@ This is an **algorithmic trading pipeline for ETH/USDT on Binance** that combine
    - **Market:** Bearish trends (ADX > 25, Price < EMA200)
    - **Risk per Trade:** 2.5% (conservative, strong downtrend requirement)
 
-4. `scripts/ml_pipelines/ml_trading_dual_strategy_integrated.py` - **TRIPLE STRATEGY INTEGRATOR** (to be updated)
+4. `scripts/ml_pipelines/ml_trading_alpha_strategy_integrated.py` - **TRIPLE STRATEGY INTEGRATOR** (to be updated)
    - Selects V9v5, V8, or V3 based on market regime
    - Applies dynamic risk allocation (5% V9v5, 2.5% V8, 2.5% V3)
    - Expected return: ~23% annually with 100% market coverage
@@ -158,10 +158,10 @@ This is an **algorithmic trading pipeline for ETH/USDT on Binance** that combine
 - `scripts/ml_pipelines/ml_trading_pipeline_eth_final_v2.py` - V2 BASELINE (10 Core Alpha features, Sharpe 0.82, general model)
 - `scripts/ml_pipelines/ml_trading_pipeline_eth_final_v5_fibonacci.py` - V5 FIBONACCI (87 features, Sharpe 1.09, Fibonacci retracement)
 
-**Triple Ensemble Infrastructure:**
-- `scripts/ml_pipelines/triple_ensemble_training.py` - Train all three models (V9v5, V8, V3)
-- `scripts/ml_pipelines/triple_ensemble_manager.py` - Real-time model selection and trading
-- `scripts/ml_pipelines/triple_ensemble_backtest.py` - Complete ensemble backtesting
+**Alpha Ensemble Infrastructure:**
+- `scripts/ml_pipelines/alpha_ensemble_training.py` - Train all three models (V9v5, V8, V3)
+- `scripts/ml_pipelines/alpha_ensemble_manager.py` - Real-time model selection and trading
+- `scripts/ml_pipelines/alpha_ensemble_backtest.py` - Complete ensemble backtesting
 
 **Analysis Layer:**
 - `scripts/analysis/analyze_funding_rate.py` - Funding rate analysis
@@ -225,14 +225,14 @@ python3 scripts/download/download_binance_dual_markets_30m_7y.py
 
 ### Training & Analysis
 ```bash
-# Train all three production models (Triple Ensemble)
-python3 scripts/ml_pipelines/triple_ensemble_training.py
+# Train all three production models (Alpha Ensemble)
+python3 scripts/ml_pipelines/alpha_ensemble_training.py
 
 # Run real-time trading with model selection
-python3 scripts/ml_pipelines/triple_ensemble_manager.py
+python3 scripts/ml_pipelines/alpha_ensemble_manager.py
 
 # Backtest complete ensemble strategy
-python3 scripts/ml_pipelines/triple_ensemble_backtest.py
+python3 scripts/ml_pipelines/alpha_ensemble_backtest.py
 
 # Analyze funding rate
 python3 scripts/analysis/analyze_funding_rate.py
@@ -246,13 +246,13 @@ python3 scripts/ml_pipelines/ml_trading_pipeline_eth_final_v2.py
 # Train V5 Fibonacci (87 features with Fibonacci retracement)
 python3 scripts/ml_pipelines/ml_trading_pipeline_eth_final_v5_fibonacci.py
 
-# Train V8 Lateral Specialist (87 features, ADX < 25 markets)
+# Train V3 Lateral Specialist (87 features, ADX < 25 markets)
 python3 scripts/ml_pipelines/ml_trading_pipeline_eth_final_v8_dynamic_sltp.py
 
-# Train V9v5 Bullish Specialist (85 features, ADX > 25 + trend filters)
+# Train V2 Bullish Specialist (85 features, ADX > 25 + trend filters)
 python3 scripts/ml_pipelines/ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py
 
-# Train V3 Bearish Specialist (86 features, SHORT positions)
+# Train V4 Bearish Specialist (86 features, SHORT positions)
 python3 scripts/ml_pipelines/ml_trading_pipeline_eth_v3_bearish_dynamic.py
 ```
 
@@ -316,10 +316,10 @@ scalpingBot/
 │   │   ├── ml_trading_pipeline_eth_final_v8_dynamic_sltp.py (V8)
 │   │   ├── ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py (V9v5)
 │   │   ├── ml_trading_pipeline_eth_v3_bearish_dynamic.py (V3)
-│   │   ├── triple_ensemble_training.py (ENSEMBLE)
-│   │   ├── triple_ensemble_manager.py (ENSEMBLE)
-│   │   ├── ml_trading_dual_strategy_integrated.py
-│   │   └── triple_ensemble_backtest.py (ENSEMBLE)
+│   │   ├── alpha_ensemble_training.py (ENSEMBLE)
+│   │   ├── alpha_ensemble_manager.py (ENSEMBLE)
+│   │   ├── ml_trading_alpha_strategy_integrated.py
+│   │   └── alpha_ensemble_backtest.py (ENSEMBLE)
 │   │
 │   ├── analysis/                  # Analysis scripts (4 files)
 │   │   ├── analyze_funding_rate.py
@@ -328,11 +328,11 @@ scalpingBot/
 │   │   └── diagnose_regime_features.py
 │   │
 │   └── visualization/             # Visualization (2 files - Phase 15)
-│       ├── plot_triple_ensemble.py
-│       └── plot_triple_ensemble_interactive.py
+│       ├── plot_alpha_ensemble.py
+│       └── plot_alpha_ensemble_interactive.py
 │
 ├── docs/                          # Documentation (core only - Phase 15)
-│   ├── TRIPLE_ENSEMBLE_PHASE15_RESULTS.md ⭐ (latest results)
+│   ├── ALPHA_PHASE15_RESULTS.md ⭐ (latest results)
 │   ├── PHASE_14_V3_BEARISH_SPECIALIST.md (V3 guide)
 │   ├── V3_QUICK_REFERENCE.md (V3 reference)
 │   ├── BACKTESTING_INDIVIDUAL_MODELS.md (V9v5 + V8)
@@ -344,19 +344,19 @@ scalpingBot/
 │   └── ... (13 more core docs)
 │
 ├── results/                       # Generated results (Phase 15)
-│   ├── triple_ensemble/           # Trained models + metrics
+│   ├── alpha_ensemble/           # Trained models + metrics
 │   │   ├── V2_model.pkl
 │   │   ├── V5_model.pkl
 │   │   ├── V8_model.pkl
 │   │   ├── V9v5_model.pkl
 │   │   └── V3_model.pkl
 │   │
-│   ├── triple_ensemble_backtest/  # Backtest results
+│   ├── alpha_ensemble_backtest/  # Backtest results
 │   │   ├── trades.csv
 │   │   └── metrics.json
 │   │
-│   ├── triple_ensemble_visualization.png
-│   ├── triple_ensemble_statistics.png
+│   ├── alpha_ensemble_visualization.png
+│   ├── alpha_ensemble_statistics.png
 │   ├── INDEX_INTERACTIVE_CHARTS.html
 │   ├── interactive_metrics.html
 │   ├── interactive_trades.html
@@ -515,15 +515,15 @@ V7B (Smart Filter):  Sharpe 1.1168  |███████░░░░  (+42% vs
 - ✅ Dual-market fusion: Futures prices + Spot volume
 - ✅ Reorganized codebase into functional directories
 
-### Phase 11-12: Bullish Markets & Dual Strategy (COMPLETE ✅)
+### Phase 11-12: Bullish Markets & Alpha Strategy (COMPLETE ✅)
 - ✅ Analyzed V2 baseline (70 features, 10 Core Alpha consistent)
-- ✅ Implemented V9v5 Bullish Specialist (85 features)
+- ✅ Implemented V2 Bullish Specialist (85 features)
 - ✅ Validated 5-fold cross-validation: Sharpe 14.67, Win Rate 63.24%
 - ✅ Entry filters (5 mandatory): ADX > 25, Price > EMA200, MACD > 0, RSI < 80, Vol > 0.8×MA24
 - ✅ Exit conditions: Dynamic SL/TP, Early exits on regime changes
 - ✅ Position sizing based on ATR (risk-based)
 - ✅ **V9v5 COMPLETE:** Sharpe 14.67 (17.9× better than V2)
-- ✅ **Dual Strategy Architecture:** Selection logic by market regime
+- ✅ **Alpha Strategy Architecture:** Selection logic by market regime
 - ✅ **Dynamic Risk Allocation:** 5% V9v5, 2.5% V8 (+258% improvement)
 - ✅ **Backtesting:** +30.83% return, Sharpe 8.48, Win Rate 61.04%
 - ✅ **Status:** Ready for Phase 13 Paper Trading
@@ -622,7 +622,7 @@ else:
 - Expected Return: ~23% annually
 
 **Files:**
-- `scripts/ml_pipelines/ml_trading_dual_strategy_integrated.py` (current, to be updated)
+- `scripts/ml_pipelines/ml_trading_alpha_strategy_integrated.py` (current, to be updated)
 - `scripts/ml_pipelines/ml_trading_triple_strategy_integrated.py` (new, Phase 15)
 
 ---
@@ -639,8 +639,8 @@ else:
 - `PHASE_13_BACKTESTING_REPORT.md` - Complete backtesting validation
 
 **Key Reports:**
-- `DUAL_STRATEGY_FINAL_REPORT.md` - Architecture and validation (to be updated)
-- `RESUMEN_EJECUTIVO_DUAL_STRATEGY.md` - Executive summary (Spanish)
+- `ALPHA_STRATEGY_FINAL_REPORT.md` - Architecture and validation (to be updated)
+- `RESUMEN_EJECUTIVO_ALPHA_STRATEGY.md` - Executive summary (Spanish)
 - `ANALISIS_RELAJACION_FILTROS_V9v5.md` - Lessons learned on filter relaxation
 
 ---

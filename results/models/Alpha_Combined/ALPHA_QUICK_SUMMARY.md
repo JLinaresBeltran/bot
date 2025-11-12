@@ -17,7 +17,7 @@ Model        | Regime                    | Trades | Win Rate | PnL       | Sharp
 -------------|---------------------------|--------|----------|-----------|--------
 V5 Bearish   | ADX > 30, Price < EMA200  |   33   |  48.5%   | +$1,064   | (high)
 V9v5 Bullish | 27<ADX≤30, Price>EMA200   |    5   |  80.0%   |   -$21    | (rare)
-V8 Lateral   | ADX ≤ 27 (default)        |  124   |  48.4%   |  +$168    | (stable)
+V3 Lateral   | ADX ≤ 27 (default)        |  124   |  48.4%   |  +$168    | (stable)
 -------------|---------------------------|--------|----------|-----------|--------
 ENSEMBLE     | Combined (273 transitions) |  162   |  49.4%   | +$1,211   | 0.78
 
@@ -62,7 +62,7 @@ KEY FINDINGS
 REGIME DISTRIBUTION
 ================================================================================
 
-V8 Lateral:   7,414 hours (84.7%) ████████████████████
+V3 Lateral:   7,414 hours (84.7%) ████████████████████
 V5 Bearish:   1,220 hours (13.9%) ███
 V9v5 Bullish:   126 hours (1.4%)  ▌
 
@@ -105,7 +105,7 @@ Win Rate        | 61.04%          | 49.38%              | -19% ⚠️
 Return          | +30.83%         | +12.11%             | -61% ⚠️
 Max Drawdown    | (unknown)       | -13.03%             | (baseline)
 
-NOTE: Dual strategy used more sophisticated backtesting framework with proper SL/TP
+NOTE: Alpha strategy used more sophisticated backtesting framework with proper SL/TP
 mechanics. Triple ensemble used simplified 24-hour signals + regime change exits.
 Main improvement potential: Restore dynamic SL/TP system.
 
@@ -146,20 +146,20 @@ FILES GENERATED
 ================================================================================
 
 Training Output:
-  /results/triple_ensemble/
+  /results/alpha_ensemble/
     ├── V5_model.pkl (2.0 MB)
     ├── V9v5_model.pkl (1.5 MB)
     ├── V8_model.pkl (2.5 MB)
     └── *_metrics.json (fold validation data)
 
 Backtest Results:
-  /results/triple_ensemble_backtest/
+  /results/alpha_ensemble_backtest/
     ├── trades.csv (162 trades with entry/exit/PnL)
     └── metrics.json (consolidated performance data)
 
 Documentation:
-  /docs/TRIPLE_ENSEMBLE_PHASE15_RESULTS.md (detailed analysis)
-  /docs/TRIPLE_ENSEMBLE_QUICK_SUMMARY.txt (this file)
+  /docs/ALPHA_PHASE15_RESULTS.md (detailed analysis)
+  /docs/ALPHA_QUICK_SUMMARY.txt (this file)
 
 ================================================================================
 CONCLUSION

@@ -134,7 +134,7 @@ Las 10 features de V2 son sólidas pero no suficientes. Se necesita:
 ✅ Importancia de la especialización
 ✅ Valor de features especializadas
 
-**Para trading en producción, usar V9v5 + V8 + V3 (Triple Ensemble)**, no V2.
+**Para trading en producción, usar V9v5 + V8 + V3 (Alpha Ensemble)**, no V2.
 
 ---
 

@@ -1,4 +1,4 @@
-# PHASE 14: V3 Bearish Specialist Model
+# PHASE 14: V4 Bearish Specialist Model
 
 ## 🎯 Resumen Ejecutivo
 
@@ -402,10 +402,10 @@ ENTRADA DE MERCADO (En tiempo real):
 5. ⏳ Validar en paper trading (real execution)
 ```
 
-### Integración Dual Strategy (Fase 14-15)
+### Integración Alpha Strategy (Fase 14-15)
 
 ```
-Script: ml_trading_dual_strategy_v3_integrated.py
+Script: ml_trading_alpha_strategy_v3_integrated.py
 ├─ Input: Real-time OHLC, ATR, ADX, RSI, EMA200, MACD
 ├─ Decision Logic:
 │  ├─ IF (bullish regime) → V9v5 (5% risk)
@@ -439,7 +439,7 @@ Objetivos:
 
 ## 📝 Conclusión
 
-El **Modelo V3 Bearish Specialist** ha sido **implementado exitosamente** como tercera pieza de la estrategia dual. Aunque su Sharpe (4.11) es inferior al de V8 (11.56), esto es **esperado y aceptable** porque:
+El **Modelo V4 Bearish Specialist** ha sido **implementado exitosamente** como tercera pieza de la estrategia dual. Aunque su Sharpe (4.11) es inferior al de V8 (11.56), esto es **esperado y aceptable** porque:
 
 1. **Mercados bajistas son menos frecuentes** en el dataset (2023-2025 = período alcista)
 2. **Sharpe positivo (4.11)** indica profitabilidad clara en su régimen
