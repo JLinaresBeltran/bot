@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triple Ensemble Phase 15 - Interactive Charts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #ffffff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #b0c4de;
+            margin-bottom: 15px;
+        }
+
+        .metrics-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+            backdrop-filter: blur(5px);
+        }
+
+        .metric-box h3 {
+            font-size: 0.9em;
+            color: #b0c4de;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .metric-box .value {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .metric-box.positive .value {
+            color: #4CAF50;
+        }
+
+        .metric-box.negative .value {
+            color: #FF6B6B;
+        }
+
+        .metric-box.neutral .value {
+            color: #FFD93D;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
+            border-color: rgba(76, 175, 80, 0.6);
+        }
+
+        .chart-card-header {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.2), rgba(33, 150, 243, 0.2));
+            padding: 20px;
+            border-bottom: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .chart-card-header h3 {
+            font-size: 1.3em;
+            margin-bottom: 8px;
+        }
+
+        .chart-card-header p {
+            font-size: 0.95em;
+            color: #b0c4de;
+            line-height: 1.5;
+        }
+
+        .chart-card-footer {
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #4CAF50, #2196F3);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .features-list {
+            list-style: none;
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #b0c4de;
+        }
+
+        .features-list li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .features-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            color: #b0c4de;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(76, 175, 80, 0.3);
+            border: 1px solid #4CAF50;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .warning {
+            background: rgba(255, 152, 0, 0.1);
+            border-left: 4px solid #FF9800;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(76, 175, 80, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 TRIPLE ENSEMBLE PHASE 15</h1>
+            <p class="subtitle">Interactive Visualization Dashboard</p>
+            <p class="subtitle">ETH/USDT 1-Hour | November 2024 - November 2025</p>
+
+            <div class="metrics-summary">
+                <div class="metric-box positive">
+                    <h3>Total Return</h3>
+                    <div class="value">+12.11%</div>
+                </div>
+                <div class="metric-box positive">
+                    <h3>Final Capital</h3>
+                    <div class="value">$11,210.77</div>
+                </div>
+                <div class="metric-box positive">
+                    <h3>Sharpe Ratio</h3>
+                    <div class="value">0.78</div>
+                </div>
+                <div class="metric-box neutral">
+                    <h3>Win Rate</h3>
+                    <div class="value">49.4%</div>
+                </div>
+                <div class="metric-box negative">
+                    <h3>Max Drawdown</h3>
+                    <div class="value">-13.03%</div>
+                </div>
+                <div class="metric-box positive">
+                    <h3>Profit Factor</h3>
+                    <div class="value">1.14</div>
+                </div>
+            </div>
+        </header>
+
+        <h2 class="section-title">📊 Interactive Charts</h2>
+        <p style="margin-bottom: 20px; color: #b0c4de;">Click on any chart to open the full interactive visualization in your browser. All charts support zoom, pan, hover details, and more!</p>
+
+        <div class="charts-grid">
+            <!-- Chart 1 -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3>📈 Trading Signals & Equity Curve</h3>
+                    <p>Price action with all 162 trading entries marked by model (V5, V9v5, V8) with equity curve below</p>
+                </div>
+                <div class="chart-card-footer">
+                    <div class="features-list">
+                        <li>Color-coded trades by model</li>
+                        <li>Entry prices marked on price chart</li>
+                        <li>Cumulative equity curve</li>
+                        <li>Interactive zoom & pan</li>
+                    </div>
+                    <br>
+                    <a href="interactive_trades.html" class="btn" target="_blank">Open Chart →</a>
+                </div>
+            </div>
+
+            <!-- Chart 2 -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3>📊 Performance Metrics Dashboard</h3>
+                    <p>Drawdown over time, cumulative PnL by model, win rates, and trade distribution pie chart</p>
+                </div>
+                <div class="chart-card-footer">
+                    <div class="features-list">
+                        <li>Drawdown visualization</li>
+                        <li>Separate PnL curves per model</li>
+                        <li>Win rate comparison</li>
+                        <li>Trade count distribution</li>
+                    </div>
+                    <br>
+                    <a href="interactive_metrics.html" class="btn" target="_blank">Open Chart →</a>
+                </div>
+            </div>
+
+            <!-- Chart 3 -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3>🔄 Market Regime Distribution</h3>
+                    <p>Hours spent in each market regime (V5 Bearish, V9v5 Bullish, V8 Lateral)</p>
+                </div>
+                <div class="chart-card-footer">
+                    <div class="features-list">
+                        <li>V8 Lateral: 84.7% (7,414 hours)</li>
+                        <li>V5 Bearish: 13.9% (1,220 hours)</li>
+                        <li>V9v5 Bullish: 1.4% (126 hours) ⚠️</li>
+                        <li>Percentage breakdown</li>
+                    </div>
+                    <br>
+                    <a href="interactive_regime_distribution.html" class="btn" target="_blank">Open Chart →</a>
+                </div>
+            </div>
+
+            <!-- Chart 4 -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h3>📋 Complete Trades Log</h3>
+                    <p>Interactive table with all 162 trades: entry/exit times, prices, PnL, duration, exit reason</p>
+                </div>
+                <div class="chart-card-footer">
+                    <div class="features-list">
+                        <li>Sortable columns</li>
+                        <li>All trade details included</li>
+                        <li>Entry/exit times & prices</li>
+                        <li>Profit/Loss per trade</li>
+                    </div>
+                    <br>
+                    <a href="interactive_trades_table.html" class="btn" target="_blank">Open Table →</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Findings -->
+        <h2 class="section-title">🎯 Key Findings</h2>
+
+        <div class="chart-card" style="margin-bottom: 20px;">
+            <div class="chart-card-header">
+                <h3>⭐ V5 Bearish Specialist - Star Performer</h3>
+            </div>
+            <div style="padding: 20px;">
+                <ul class="features-list" style="font-size: 1em;">
+                    <li><strong>33 trades</strong> (20% of total)</li>
+                    <li><strong>+$1,064 PnL</strong> (88% of total profit) 🏆</li>
+                    <li><strong>+$32.24 average per trade</strong> (highest efficiency)</li>
+                    <li><strong>48.5% win rate</strong> (balanced)</li>
+                    <li><strong>14% market time</strong> (selective)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="chart-card warning" style="margin-bottom: 20px;">
+            <div class="chart-card-header">
+                <h3>⚠️ V9v5 Bullish Specialist - Needs Optimization</h3>
+            </div>
+            <div style="padding: 20px;">
+                <ul class="features-list" style="font-size: 1em;">
+                    <li><strong>Only 5 trades</strong> (3% of total) - insufficient data</li>
+                    <li><strong>-$21 PnL</strong> (marginal loss)</li>
+                    <li><strong>80% win rate</strong> (good, but small sample)</li>
+                    <li><strong>1.4% market time</strong> ⚠️ TOO RARE</li>
+                    <li><strong>Recommendation</strong>: Relax ADX filter (27→25) for Phase 16</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="chart-card" style="margin-bottom: 20px;">
+            <div class="chart-card-header">
+                <h3>🔵 V8 Lateral Specialist - Stabilizer</h3>
+            </div>
+            <div style="padding: 20px;">
+                <ul class="features-list" style="font-size: 1em;">
+                    <li><strong>124 trades</strong> (77% of total) - high volume</li>
+                    <li><strong>+$168 PnL</strong> (marginal but positive)</li>
+                    <li><strong>+$1.35 average per trade</strong> (low but consistent)</li>
+                    <li><strong>48.4% win rate</strong> (stable)</li>
+                    <li><strong>85% market time</strong> (covers lateral markets)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Interactive Features -->
+        <h2 class="section-title">🎮 Interactive Features Available</h2>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-bottom: 30px;">
+            <div class="chart-card">
+                <div style="padding: 20px;">
+                    <h4 style="margin-bottom: 10px;">🔍 Zoom</h4>
+                    <p>Scroll mouse wheel to zoom in/out on any area of the chart</p>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div style="padding: 20px;">
+                    <h4 style="margin-bottom: 10px;">📍 Pan</h4>
+                    <p>Click and drag to move around the chart (left/right, up/down)</p>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div style="padding: 20px;">
+                    <h4 style="margin-bottom: 10px;">💬 Hover</h4>
+                    <p>Move mouse over data points to see detailed information</p>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div style="padding: 20px;">
+                    <h4 style="margin-bottom: 10px;">👁️ Toggle Series</h4>
+                    <p>Click on legend items to show/hide specific data series</p>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div style="padding: 20px;">
+                    <h4 style="margin-bottom: 10px;">🔄 Reset</h4>
+                    <p>Double-click anywhere to reset zoom/pan to original view</p>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div style="padding: 20px;">
+                    <h4 style="margin-bottom: 10px;">💾 Export</h4>
+                    <p>Click camera icon to download chart as PNG image</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <h2 class="section-title">📋 Recommendations for Phase 16</h2>
+
+        <div style="background: rgba(0, 0, 0, 0.2); padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                <div>
+                    <span class="badge">PRIORITY 1</span>
+                    <h4>Relax V9v5 Bullish Filter</h4>
+                    <p>Current: 27<ADX≤30 (too restrictive)<br>
+                    Target: 25<ADX≤30 or ADX>30 with Price>EMA200<br>
+                    Goal: Increase bullish signals from 5 to 20-30 per year</p>
+                </div>
+                <div>
+                    <span class="badge">PRIORITY 2</span>
+                    <h4>Dynamic Capital Allocation</h4>
+                    <p>V5: 4.0% risk (high profitability)<br>
+                    V9v5: 2.5% risk (rare, conservative)<br>
+                    V8: 3.0% risk (baseline)</p>
+                </div>
+                <div>
+                    <span class="badge">PRIORITY 3</span>
+                    <h4>Restore Dynamic SL/TP</h4>
+                    <p>Implement ATR-based stop loss<br>
+                    Dynamic take profit by regime<br>
+                    Expected: Better risk/reward ratio</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>Triple Ensemble Phase 15 Analysis</strong></p>
+            <p>ETH/USDT 1-Hour | Nov 2024 - Nov 2025 | Capital: $10,000 → $11,210.77</p>
+            <p style="margin-top: 15px; color: #4CAF50;">✅ Phase 15 Complete | Ready for Phase 16 Optimization</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Generated: November 11, 2025</p>
+        </footer>
+    </div>
+</body>
+</html>

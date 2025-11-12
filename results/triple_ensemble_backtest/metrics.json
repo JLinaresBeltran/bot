@@ -1,0 +1,43 @@
+{
+  "status": "SUCCESS",
+  "period": "2024-11-12 02:00:00 to 2025-11-12 01:00:00",
+  "candles": 8760,
+  "capital": 10000,
+  "total_trades": 162,
+  "winning_trades": 80,
+  "losing_trades": 82,
+  "win_rate": 49.382716049382715,
+  "total_pnl": 1210.769999999997,
+  "final_capital": 11210.769999999997,
+  "return_pct": 12.10769999999997,
+  "avg_pnl": 7.473888888888871,
+  "sharpe_ratio": 0.7797119554030749,
+  "max_drawdown": -13.033828989515161,
+  "profit_factor": 1.1440465129006192,
+  "regime_changes": 273,
+  "model_stats": {
+    "V5": {
+      "trades": 33,
+      "win_rate": 48.484848484848484,
+      "total_pnl": 1063.8399999999995,
+      "avg_pnl": 32.23757575757574
+    },
+    "V9v5": {
+      "trades": 5,
+      "win_rate": 80.0,
+      "total_pnl": -21.460000000000946,
+      "avg_pnl": -4.292000000000189
+    },
+    "V8": {
+      "trades": 124,
+      "win_rate": 48.38709677419355,
+      "total_pnl": 168.3899999999985,
+      "avg_pnl": 1.3579838709677299
+    }
+  },
+  "signal_counts": {
+    "V5": 33,
+    "V9v5": 5,
+    "V8": 124
+  }
+}
