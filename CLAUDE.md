@@ -153,11 +153,14 @@ This is an **algorithmic trading pipeline for ETH/USDT on Binance** that combine
    - Applies dynamic risk allocation (5% V9v5, 2.5% V8, 2.5% V3)
    - Expected return: ~23% annually with 100% market coverage
 
-**ML Layer (Legacy & Reference):**
+**ML Layer (Reference Models):**
 - `scripts/ml_pipelines/ml_trading_pipeline_eth_final_v2.py` - V2 BASELINE (10 Core Alpha features, Sharpe 0.82, general model)
-- `scripts/ml_pipelines/ml_trading_pipeline_eth_final_v7b_regime_filter_smart.py` - V7B (predecessor to V8)
-- `scripts/ml_pipelines/ml_trading_pipeline.py` - Original full pipeline (legacy)
-- `scripts/ml_pipelines/ml_trading_pipeline_15m.py` - 15-minute variant (legacy)
+- `scripts/ml_pipelines/ml_trading_pipeline_eth_final_v5_fibonacci.py` - V5 FIBONACCI (87 features, Sharpe 1.09, Fibonacci retracement)
+
+**Triple Ensemble Infrastructure:**
+- `scripts/ml_pipelines/triple_ensemble_training.py` - Train all three models (V9v5, V8, V3)
+- `scripts/ml_pipelines/triple_ensemble_manager.py` - Real-time model selection and trading
+- `scripts/ml_pipelines/triple_ensemble_backtest.py` - Complete ensemble backtesting
 
 **Analysis Layer:**
 - `scripts/analysis/analyze_funding_rate.py` - Funding rate analysis
@@ -221,30 +224,35 @@ python3 scripts/download/download_binance_dual_markets_30m_7y.py
 
 ### Training & Analysis
 ```bash
-# Run full ML pipeline (takes 5-10 minutes)
-python3 scripts/ml_pipelines/ml_trading_pipeline.py
+# Train all three production models (Triple Ensemble)
+python3 scripts/ml_pipelines/triple_ensemble_training.py
 
-# 15-minute timeframe analysis
-python3 scripts/ml_pipelines/ml_trading_pipeline_15m.py
+# Run real-time trading with model selection
+python3 scripts/ml_pipelines/triple_ensemble_manager.py
+
+# Backtest complete ensemble strategy
+python3 scripts/ml_pipelines/triple_ensemble_backtest.py
 
 # Analyze funding rate
 python3 scripts/analysis/analyze_funding_rate.py
-
-# Build regime filter dataset
-python3 scripts/analysis/regime_filter_dataset_builder.py
 ```
 
-### Production Pipeline (V7B - FINAL)
+### Individual Model Training (Reference)
 ```bash
-# Run V7B Final (Fibonacci + Smart ADX Filter)
-# Sharpe 1.1168, +42% vs baseline, 291 trades validated
-python3 scripts/ml_pipelines/ml_trading_pipeline_eth_final_v7b_regime_filter_smart.py
+# Train V2 Baseline (10 Core Alpha features)
+python3 scripts/ml_pipelines/ml_trading_pipeline_eth_final_v2.py
 
-# Run V5 Fibonacci (for comparison)
+# Train V5 Fibonacci (87 features with Fibonacci retracement)
 python3 scripts/ml_pipelines/ml_trading_pipeline_eth_final_v5_fibonacci.py
 
-# View detailed trading metrics with $10k capital
-# See docs/TRADING_METRICS_DETAILED.md
+# Train V8 Lateral Specialist (87 features, ADX < 25 markets)
+python3 scripts/ml_pipelines/ml_trading_pipeline_eth_final_v8_dynamic_sltp.py
+
+# Train V9v5 Bullish Specialist (85 features, ADX > 25 + trend filters)
+python3 scripts/ml_pipelines/ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py
+
+# Train V3 Bearish Specialist (86 features, SHORT positions)
+python3 scripts/ml_pipelines/ml_trading_pipeline_eth_v3_bearish_dynamic.py
 ```
 
 ## Important Concepts
@@ -292,40 +300,80 @@ scalpingBot/
 │   ├── eth_spot_15m_data_4y.csv
 │   └── eth_spot_30m_data_7y.csv
 │
-├── scripts/                       # Python scripts
-│   ├── download/                  # Data collection scripts (9 files)
-│   │   ├── download_binance_*.py
-│   │   └── ...
-│   ├── ml_pipelines/              # ML pipeline variants (7 files)
-│   │   ├── ml_trading_pipeline.py
-│   │   ├── ml_trading_pipeline_15m.py
-│   │   ├── ml_trading_pipeline_30m.py
-│   │   └── ...
-│   └── analysis/                  # Analysis & modeling scripts (4 files)
-│       ├── analyze_funding_rate.py
-│       ├── diagnose_regime_features.py
-│       ├── regime_filter_dataset_builder.py
-│       └── train_regime_filter_model.py
+├── scripts/                       # Python scripts (CLEANED - Phase 15)
+│   ├── download/                  # Data collection scripts (10 files)
+│   │   ├── download_binance_futures.py
+│   │   ├── download_binance_dual_markets.py
+│   │   ├── download_binance_dual_markets_demo.py
+│   │   ├── download_binance_dual_markets_15m_4y.py
+│   │   ├── download_binance_dual_markets_30m_7y.py
+│   │   └── ... (5 more)
+│   │
+│   ├── ml_pipelines/              # Production models (8 files)
+│   │   ├── ml_trading_pipeline_eth_final_v2.py (V2 BASELINE)
+│   │   ├── ml_trading_pipeline_eth_final_v5_fibonacci.py (V5)
+│   │   ├── ml_trading_pipeline_eth_final_v8_dynamic_sltp.py (V8)
+│   │   ├── ml_trading_pipeline_eth_v9_bullish_dynamic_v5.py (V9v5)
+│   │   ├── ml_trading_pipeline_eth_v3_bearish_dynamic.py (V3)
+│   │   ├── triple_ensemble_training.py (ENSEMBLE)
+│   │   ├── triple_ensemble_manager.py (ENSEMBLE)
+│   │   ├── ml_trading_dual_strategy_integrated.py
+│   │   └── triple_ensemble_backtest.py (ENSEMBLE)
+│   │
+│   ├── analysis/                  # Analysis scripts (4 files)
+│   │   ├── analyze_funding_rate.py
+│   │   ├── regime_filter_dataset_builder.py
+│   │   ├── train_regime_filter_model.py
+│   │   └── diagnose_regime_features.py
+│   │
+│   └── visualization/             # Visualization (2 files - Phase 15)
+│       ├── plot_triple_ensemble.py
+│       └── plot_triple_ensemble_interactive.py
 │
-├── docs/                          # Documentation (markdown files)
-│   ├── CLAUDE.md (this file - project guidance)
-│   ├── FINAL_REPORT_V7B.md ⭐ (complete final analysis)
-│   ├── V7B_QUICK_SUMMARY.md (quick reference)
-│   ├── TRADING_METRICS_DETAILED.md ($10k capital analysis)
-│   ├── PHASE5_FIBONACCI_ANALYSIS.md (Fibonacci features)
-│   ├── PHASE7_REGIME_FILTER_ANALYSIS.md (ADX filter)
-│   ├── IMPROVEMENTS_SUMMARY.md
-│   ├── COMBINED_MARKET_ANALYSIS.md
-│   ├── README_BINANCE_DOWNLOADER.md
-│   ├── README_DUAL_MARKETS.md
-│   └── ...
+├── docs/                          # Documentation (core only - Phase 15)
+│   ├── TRIPLE_ENSEMBLE_PHASE15_RESULTS.md ⭐ (latest results)
+│   ├── PHASE_14_V3_BEARISH_SPECIALIST.md (V3 guide)
+│   ├── V3_QUICK_REFERENCE.md (V3 reference)
+│   ├── BACKTESTING_INDIVIDUAL_MODELS.md (V9v5 + V8)
+│   ├── TRADING_METRICS_DETAILED.md (metrics analysis)
+│   ├── PHASE_13_FINAL_CONFIGURATION.md (final config)
+│   ├── PHASE_13_SETUP_INSTRUCTIONS.md (execution guide)
+│   ├── PHASE_13_BACKTESTING_REPORT.md (validation)
+│   ├── FINAL_REPORT_V7B.md (V7B historical)
+│   └── ... (13 more core docs)
 │
-├── results/                       # Generated results (CSV outputs)
-│   ├── oos_signals_30m.csv
-│   └── regime_filter_dataset.csv
+├── results/                       # Generated results (Phase 15)
+│   ├── triple_ensemble/           # Trained models + metrics
+│   │   ├── V2_model.pkl
+│   │   ├── V5_model.pkl
+│   │   ├── V8_model.pkl
+│   │   ├── V9v5_model.pkl
+│   │   └── V3_model.pkl
+│   │
+│   ├── triple_ensemble_backtest/  # Backtest results
+│   │   ├── trades.csv
+│   │   └── metrics.json
+│   │
+│   ├── triple_ensemble_visualization.png
+│   ├── triple_ensemble_statistics.png
+│   ├── INDEX_INTERACTIVE_CHARTS.html
+│   ├── interactive_metrics.html
+│   ├── interactive_trades.html
+│   ├── interactive_regime_distribution.html
+│   └── interactive_trades_table.html
 │
+├── CLAUDE.md                      # This file (project guidance)
+├── training_log.txt               # Recent training log
 └── venv/                          # Python 3.13.7 virtual environment
 ```
+
+**Note:** Phase 15 cleanup removed 112 obsolete files (65% of codebase), keeping only:
+- 5 production models (V2, V5, V8, V9v5, V3)
+- Triple ensemble infrastructure
+- 10 download scripts
+- 4 analysis scripts
+- 2 visualization scripts
+- 23 core documentation files
 
 ## Key Dependencies
 
