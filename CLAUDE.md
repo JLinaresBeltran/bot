@@ -2,9 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## 🎯 PROJECT STATUS SUMMARY (November 11, 2025)
+## 🎯 PROJECT STATUS SUMMARY (November 12, 2025)
 
-### Current Phase: Phase 15 - V3 Optimization & Paper Trading ✅
+### Current Phase: Phase 16 - Trazabilidad Implementation & Testing ✅
 
 ```
 COMPLETED MILESTONES:
@@ -14,7 +14,8 @@ COMPLETED MILESTONES:
 ✅ Phase 12:    Dual Strategy Architecture & Optimization
 ✅ Phase 13:    Dual Strategy Paper Trading Preparation
 ✅ Phase 14:    V3 Bearish Specialist Implementation (Sharpe 4.11)
-✅ Phase 15:    V3 Optimization (V3.1 & V3.2 Implementation) ← CURRENT
+✅ Phase 15:    V3 Optimization (V3.1 & V3.2 Implementation)
+✅ Phase 16:    Trazabilidad Implementation & Project Organization ← CURRENT
 
 FINAL PRODUCTION MODELS - TRIPLE STRATEGY:
 ├─ V9v5 (Bullish Specialist): ADX > 25, Price > EMA200, MACD > 0, RSI < 80, Vol > 0.8×MA24
@@ -641,3 +642,109 @@ else:
 - `DUAL_STRATEGY_FINAL_REPORT.md` - Architecture and validation (to be updated)
 - `RESUMEN_EJECUTIVO_DUAL_STRATEGY.md` - Executive summary (Spanish)
 - `ANALISIS_RELAJACION_FILTROS_V9v5.md` - Lessons learned on filter relaxation
+
+---
+
+## 📊 PHASE 16 - TRAZABILIDAD IMPLEMENTATION
+
+### Simple Trazabilidad Structure (November 12, 2025) ✅
+
+Implemented a lightweight, scalable testing and traceability system for all 5 production models:
+
+**Structure per Model:**
+```
+results/models/[MODEL]/
+├── README.md                    (Model documentation)
+├── CHANGELOG.md ✅ NEW          (Daily record of releases, tests, decisions)
+├── current/                     ✅ NEW (Production version)
+│   ├── model.pkl                (Trained model)
+│   ├── metrics.json             (Performance metrics)
+│   └── config.json              (Model parameters)
+└── tests/                       ✅ NEW (Test history)
+    ├── TEST_INDEX.md ✅ NEW     (Summary table of all tests)
+    └── [YYYY-MM-DD_test_name]/  (Individual test folders)
+        ├── config.json          (Parameters tested)
+        ├── results.json         (Results obtained)
+        └── conclusion.txt       (Approved/Rejected + lesson)
+```
+
+**Models Organized:**
+- ✅ V2_Alpha_Baseline (Sharpe 0.82, baseline reference)
+- ✅ V5_Fibonacci (Sharpe 1.09, +32% improvement)
+- ✅ V8_Lateral_Specialist (Sharpe 11.56, 14× vs V2)
+- ✅ V9v5_Bullish_Specialist (Sharpe 14.67, 17.9× vs V2)
+- ✅ V3_Bearish_Specialist (Sharpe 4.11-5.84, 5-7× vs V2)
+
+**Key Features:**
+- ✅ **Simple:** Only 3 files per test (config, results, conclusion)
+- ✅ **Traceable:** Each test dated and named descriptively
+- ✅ **Comparable:** TEST_INDEX.md provides summary table
+- ✅ **Reproducible:** config.json preserves exact parameters
+- ✅ **Scalable:** Same pattern for all models
+- ✅ **Auditabl:** CHANGELOG.md records all decisions
+
+**Files Created:**
+- 5 × CHANGELOG.md (one per model)
+- 5 × TEST_INDEX.md (one per model)
+- 10 × Directories (current/ + tests/ per model)
+- 3 × Model files reorganized to current/
+
+**Git Commits (Phase 16):**
+1. `8a7e70e` - Implement simple trazabilidad structure for all 5 production models
+2. `3e60ddc` - Add TRAZABILIDAD_IMPLEMENTATION.md documentation
+3. `568fa31` - Remove TRAZABILIDAD_Y_TESTING_STRATEGY.md (complex version)
+
+**References:**
+- `results/models/TRAZABILIDAD_SIMPLE.md` - Guide for simple structure
+- `results/models/TRAZABILIDAD_IMPLEMENTATION.md` - Implementation documentation
+- `results/models/INDEX.md` - Central navigation hub for all models
+- `results/models/COMPARATIVE_ANALYSIS.md` - Comparison table of all models
+
+### How to Create New Tests
+
+For each new test of any model:
+
+1. **Create test folder:** `results/models/[MODEL]/tests/2025-MM-DD_test_name/`
+
+2. **Create config.json:**
+   ```json
+   {
+     "test_name": "Brief description",
+     "date": "2025-MM-DD",
+     "changes": {"parameter": {"from": X, "to": Y}}
+   }
+   ```
+
+3. **Create results.json:**
+   ```json
+   {
+     "sharpe": 14.2,
+     "change_vs_current": "+2.1%",
+     "win_rate": 62.5,
+     "trades": 58
+   }
+   ```
+
+4. **Create conclusion.txt:**
+   ```
+   RESULTADO: ✅ APROBADO / ❌ RECHAZADO
+   RAZÓN: Why it worked/failed
+   LECCIÓN: What you learned
+   ACCIÓN: Next step
+   ```
+
+5. **Update TEST_INDEX.md** - Add row to summary table
+
+6. **Update CHANGELOG.md** - Add entry with date and result
+
+7. **git commit** - Commit with descriptive message
+
+### Accessing Test History
+
+- **View all tests:** Check `TEST_INDEX.md` (summary table)
+- **Daily decisions:** Check `CHANGELOG.md` (daily record)
+- **Compare models:** Check `COMPARATIVE_ANALYSIS.md`
+- **Model details:** Check `README.md` in each model folder
+- **Implementation guide:** Check `TRAZABILIDAD_IMPLEMENTATION.md`
+
+---
