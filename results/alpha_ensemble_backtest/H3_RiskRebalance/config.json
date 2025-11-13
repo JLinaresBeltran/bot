@@ -1,0 +1,15 @@
+{
+  "test_name": "H3 - Risk Rebalancing (Decrease V9v5, Increase V3)",
+  "date": "2025-11-12",
+  "description": "Tests rebalanced capital allocation to reduce exposure to underperforming V9v5 and increase exposure to V3_Bearish",
+  "allocation_changes": {
+    "V9v5_Bullish": {"from": "5% (2.0×)", "to": "2.5% (1.0×)"},
+    "V8_Lateral": {"from": "2.5% (1.0×)", "to": "2.5% (1.0×)", "note": "unchanged"},
+    "V3_Bearish": {"from": "2.5% (1.0×)", "to": "5% (2.0×)"}
+  },
+  "parameters_h1_h2": {
+    "H1_V8_Status": "REJECTED - tighter SL/TP degraded returns (-14.5%)",
+    "H2A_V9v5_Status": "REJECTED - relaxed volume filter degraded returns (-334%)",
+    "H3_Action": "Use baseline parameters with rebalanced allocation"
+  }
+}

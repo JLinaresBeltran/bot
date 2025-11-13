@@ -1,0 +1,37 @@
+{
+  "model": "V8_Lateral",
+  "training_time": 4.724380016326904,
+  "num_features": 79,
+  "fold_metrics": [
+    {
+      "fold": 0,
+      "train_acc": 0.9620343839541547,
+      "val_acc": 0.6222222222222222,
+      "best_iteration": 64
+    },
+    {
+      "fold": 1,
+      "train_acc": 0.9387316374059477,
+      "val_acc": 0.7455197132616488,
+      "best_iteration": 106
+    },
+    {
+      "fold": 2,
+      "train_acc": 0.8139034878165313,
+      "val_acc": 0.41863799283154124,
+      "best_iteration": 1
+    },
+    {
+      "fold": 3,
+      "train_acc": 0.8231499731230962,
+      "val_acc": 0.7075268817204301,
+      "best_iteration": 43
+    },
+    {
+      "fold": 4,
+      "train_acc": 0.8801605504587156,
+      "val_acc": 0.6594982078853047,
+      "best_iteration": 103
+    }
+  ]
+}

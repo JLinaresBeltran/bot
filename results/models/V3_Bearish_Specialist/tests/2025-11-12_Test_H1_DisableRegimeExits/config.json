@@ -1,0 +1,14 @@
+{
+  "test_name": "H1 - Disable Regime Change Exits for V3",
+  "date": "2025-11-12",
+  "hypothesis": "Allow V3 to hold trades longer by disabling regime change exits, letting them develop to SL/TP or 72h",
+  "implementation": {
+    "flag": "V3_INDEPENDENT_EXITS = True",
+    "description": "V3_Bearish trades ignore regime change signals and only close on SL/TP or 72h timer"
+  },
+  "expected_impact": {
+    "v3_pnl": "Improve from -$9 to +$200+",
+    "v3_win_rate": "Improve from 28.8% to >35%",
+    "ensemble_return": "Improve from 7.82% to >8.5%"
+  }
+}

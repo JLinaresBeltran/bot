@@ -1,0 +1,21 @@
+❌ RECHAZADO
+
+RESULTADO: Test H2.A - V9v5 Volume Filter Relaxation (0.7×MA24)
+FECHA: 2025-11-12
+
+Baseline V9v5 PnL: $-31.00 (23 trades)
+Test H2.A V9v5 PnL: $-134.65 (28 trades)
+Improvement: $-103.65 (-334.3%)
+
+RAZÓN: Criteria not met. Trades: 28, WinRate: 42.9%, PnL: $-134.65
+
+MÉTRICAS:
+- Trades Generated: 28 (baseline: 23, increase: 21.7%)
+- Win Rate: 42.86% (baseline: 43.5%, target: >50%)
+- Sharpe: -4.25
+- Max DD: -1.88%
+
+LECCIÓN: Volume filter relaxation activates more trading opportunities.
+The trade quality improves with higher volume standards.
+
+ACCIÓN: Test H2.B (further relaxation to 0.6) or revert to baseline

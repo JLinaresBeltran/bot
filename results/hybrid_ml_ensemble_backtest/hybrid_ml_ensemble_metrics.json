@@ -1,0 +1,30 @@
+{
+  "timestamp": "2025-11-12T21:20:37.065693",
+  "strategy": "HYBRID_ML_ENSEMBLE",
+  "capital_inicial": 10000.0,
+  "capital_final": 7227.949407998927,
+  "risk_per_trade": 0.025,
+  "metrics": {
+    "total_trades": 1141,
+    "winning_trades": 700,
+    "losing_trades": 441,
+    "win_rate": 61.34969325153374,
+    "total_pnl": -2772.0505920010683,
+    "total_pnl_pct": -27.720505920010684,
+    "profit_factor": 0.9745423787222942,
+    "sharpe_ratio": -0.012206098552184241,
+    "max_drawdown": -44.47663797354478,
+    "largest_win": 239.59237850567766,
+    "largest_loss": -325.44631413687813
+  },
+  "long_trades": {
+    "count": 844,
+    "win_rate": 57.81990521327014,
+    "total_pnl": 761.8737090929786
+  },
+  "short_trades": {
+    "count": 297,
+    "win_rate": 71.38047138047138,
+    "total_pnl": -3533.9243010940454
+  }
+}

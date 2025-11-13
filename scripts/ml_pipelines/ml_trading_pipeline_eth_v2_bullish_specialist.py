@@ -49,11 +49,15 @@ from utils.dynamic_sltp import (
 # ============================================================================
 
 print("=" * 80)
-print("ML TRADING PIPELINE ETH 1H - V9 BULLISH MARKETS SPECIALIST V5")
-print("Base: V2 (70 features) + 15 nuevas bullish = 85 features")
-print("Especialización: Mercados Alcistas DINÁMICOS (ADX > 25, Price > EMA200)")
-print("Gestión Riesgo: DYNAMIC SL/TP adaptativo según regime (como V8)")
-print("VERSIÓN: DYNAMIC - SL/TP adaptativo a condiciones de mercado")
+print("ML TRADING PIPELINE ETH 1H - V9 BULLISH MARKETS SPECIALIST V5.4 (PRODUCTION)")
+print("Base: V2 (70 features) + 15 bullish + 5 Fibonacci + 4 Exhaustion/Alignment = 94 features")
+print("VERSION: CURRENT PRODUCTION (Phase 20F TP/SL Priority Optimized)")
+print("  BASELINE: ADX > 25, Price > 100% EMA200, MACD > 0, RSI < 80, Vol > 0.7×MA24")
+print("  Nota: Phase 20H filter relaxation intentado pero FALLÓ")
+print("  Lesson: Especialización requiere filtros estrictos. Relajar degrada performance")
+print("  Impacto Phase 20H: Sharpe -9.44 (vs +14.67 original), Return 0.92% (vs 9.14%)")
+print("Especialización: Mercados Alcistas (ADX > 25, Price > EMA200)")
+print("Gestión Riesgo: DYNAMIC SL/TP adaptativo según regime")
 print("=" * 80)
 print()
 
@@ -426,6 +430,74 @@ df['rsi_consecutive_high'] = (df['rsi'] > 70).astype(int).rolling(3).sum()
 print("      ✓ 15 features bullish específicas")
 print()
 
+# === FASE 2: FIBONACCI RETRACEMENT FEATURES (5 NUEVAS) ===
+print("   [FASE 2] Fibonacci Retracement (5 nuevas features) ⭐...")
+
+FIBO_LOOKBACK = 100
+
+# Calcular swing high/low
+df['swing_high'] = df['High'].rolling(window=FIBO_LOOKBACK).max()
+df['swing_low'] = df['Low'].rolling(window=FIBO_LOOKBACK).min()
+
+# Niveles Fibonacci clásicos
+df['fibo_0.382'] = df['swing_high'] - (df['swing_high'] - df['swing_low']) * 0.382
+df['fibo_0.500'] = df['swing_high'] - (df['swing_high'] - df['swing_low']) * 0.500
+df['fibo_0.618'] = df['swing_high'] - (df['swing_high'] - df['swing_low']) * 0.618
+
+# Distancia a cada nivel Fibonacci
+df['dist_to_fibo_0.382'] = (df['Close'] - df['fibo_0.382']) / (df['Close'] + 1e-10)
+df['dist_to_fibo_0.500'] = (df['Close'] - df['fibo_0.500']) / (df['Close'] + 1e-10)
+df['dist_to_fibo_0.618'] = (df['Close'] - df['fibo_0.618']) / (df['Close'] + 1e-10)
+
+# Range y posición en swing
+df['fibo_range'] = (df['swing_high'] - df['swing_low']) / (df['Close'] + 1e-10)
+df['price_position_in_swing'] = (df['Close'] - df['swing_low']) / (
+    df['swing_high'] - df['swing_low'] + 1e-10
+)
+
+print("      ✓ 5 features Fibonacci Retracement (retrocesos alcistas)")
+print()
+
+# === FASE 3: EXHAUSTION DETECTION + ALIGNMENT (4 NUEVAS) ===
+print("   [FASE 3] Exhaustion Detection + Alignment (4 nuevas features)...")
+
+# [1] Bullish Exhaustion Detection
+# Detecta cuando un uptrend está perdiendo fuerza (entrada débil a evitar)
+df['bullish_exhaustion'] = (
+    (df['rsi'] > 70) &                                    # Overbought
+    (df['rsi'].diff() < 0) &                              # RSI bajando (perdiendo fuerza)
+    (df['Volume'] < df['Volume'].rolling(24).mean())      # Volumen bajo (falta confirmación)
+).astype(int)
+
+# [2] Momentum Decay Detection
+# MACD perdiendo fuerza = advertencia de debilitamiento
+df['momentum_decay'] = (
+    df['macd_hist'] - df['macd_hist'].rolling(10).mean()
+) / (df['macd_hist'].rolling(10).std() + 1e-10)
+
+# [3] Bullish Alignment Score (Multi-Indicator Confluence)
+# Cuenta señales alcistas: 0-5 scale
+df['bullish_alignment'] = (
+    (df['ema_9'] > df['ema_21']).astype(int) +           # Short-term bullish
+    (df['ema_50'] > df['ema_200']).astype(int) +         # Long-term bullish
+    (df['macd_hist'] > 0).astype(int) +                  # Momentum alcista
+    (df['rsi'] > 50).astype(int) +                       # RSI mid-range (not overbought)
+    (df['Close'] > df['bb_middle']).astype(int)          # Above Bollinger middle
+)  # Score: 0 = sin confluencia, 5 = máxima confluencia
+
+# [4] Alignment Strength (Weighted Confluence)
+# Fuerza ponderada de las señales alcistas
+df['alignment_strength'] = (
+    ((df['ema_9'] - df['ema_21']).abs() / (df['ema_21'].abs() + 1e-10)) * 0.2 +
+    ((df['ema_50'] - df['ema_200']).abs() / (df['ema_200'].abs() + 1e-10)) * 0.2 +
+    (df['macd_hist'].abs() / (df['macd_hist'].rolling(20).max().abs() + 1e-10)) * 0.2 +
+    ((df['rsi'] - 50).abs() / 50) * 0.2 +
+    (df['bb_position'].abs()) * 0.2
+).rank(pct=True)  # Normalizado 0-1
+
+print("      ✓ 4 features Exhaustion + Alignment (confluencia multi-indicador)")
+print()
+
 # === FEATURES ORIGINALES ADICIONALES (7 FEATURES) ===
 print("   [Adicional] Features Originales (7 features)...")
 
@@ -559,23 +631,23 @@ print("6. BULLISH REGIME FILTER - PRE-FILTRADO DE DATOS (MODERATE)")
 print("=" * 80)
 print()
 
-print("Aplicando filtros bullish MODERADOS ANTES de training...")
-print("Filtros (RELAJADOS para más oportunidades):")
-print("  [1] ADX > 25 (moderate trend, strict for quality)")
-print("  [2] Price > EMA200 (bullish alignment)")
-print("  [3] MACD > 0 (momentum positive)")
-print("  [4] RSI < 80 (no sobrecomprado extremo)")
-print("  [5] Volume > MA24 * 0.8 (volume confirmation)")
+print("Aplicando filtros bullish PRODUCCIÓN (Phase 20F TP/SL Priority)...")
+print("Filtros (BASELINE RESTORED - Phase 20H relajación fue contraproducente):")
+print("  [1] ADX > 25 (BASELINE - trend strength requirement)")
+print("  [2] Price > EMA200 × 1.0 (BASELINE - bullish bias)")
+print("  [3] MACD > 0 (unchanged - momentum positive)")
+print("  [4] RSI < 80 (RESTORED: Phase 20H relaxation failed, Sharpe -9.44)")
+print("  [5] Volume > MA24 * 0.7 (KEPT: Minimal impact, allows early rallies)")
 print()
 
-# Crear máscara de filtro bullish ORIGINAL - ESTRICTO
-# (No relajar filtros - cambiar de modelo en su lugar)
+# PRODUCTION: Crear máscara de filtro bullish OPTIMIZADA
+# Lección Phase 20H: Especialización requiere filtros estrictos
 bullish_mask = (
-    (df_clean['adx'] > 25) &  # Estricto: ADX > 25 (trending puro)
-    (df_clean['price_above_ema200'] == 1) &
+    (df_clean['adx'] > 25) &  # BASELINE: ADX > 25 (trend requirement)
+    (df_clean['Close'] > df_clean['ema_200']) &  # BASELINE: Price > EMA200 (bullish bias)
     (df_clean['macd'] > 0) &
-    (df_clean['rsi'] < 80) &  # Estricto: RSI < 80
-    (df_clean['volume_ratio'] > 0.8)  # Estricto: Volume > 0.8
+    (df_clean['rsi'] < 80) &  # RESTORED: RSI < 80 (strict, high quality entries)
+    (df_clean['volume_ratio'] > 0.7)  # KEPT: Volume > 0.7 (allows early rallies)
 )
 
 print(f"Total filas antes de filtro: {len(df_clean)}")

@@ -1,0 +1,32 @@
+{
+  "timestamp": "2025-11-12T20:21:36.952646",
+  "phase": "PHASE_22_FINAL",
+  "strategy": "V8_BEARISH_SHORT",
+  "capital_inicial": 10000.0,
+  "capital_final": 3466.8499981498553,
+  "risk_per_trade": 0.025,
+  "tp_mult_short": 1.0,
+  "sl_mult_short": 3.0,
+  "activation_criteria": "ADX > 25 AND Minus_DI > Plus_DI AND Close < EMA200",
+  "metrics": {
+    "total_trades": 435,
+    "winning_trades": "231",
+    "losing_trades": "204",
+    "win_rate": 53.103448275862064,
+    "total_pnl": -6533.15000185015,
+    "avg_pnl": -15.018735636437127,
+    "total_pnl_pct": -65.3315000185015,
+    "profit_factor": 0.6439945749290398,
+    "sharpe_ratio": -2.9495867006639083,
+    "max_drawdown": -4559.865395598341,
+    "capital_final": 3466.8499981498553,
+    "largest_win": 83.87107855621922,
+    "largest_loss": -215.72536075254402
+  },
+  "criteria_validation": {
+    "pnl_positive": "False",
+    "profit_factor_gt_1": "False",
+    "win_rate_gte_40": "True",
+    "sufficient_trades": true
+  }
+}

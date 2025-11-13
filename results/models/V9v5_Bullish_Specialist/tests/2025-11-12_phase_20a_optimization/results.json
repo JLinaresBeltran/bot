@@ -1,0 +1,178 @@
+{
+  "test_date": "2025-11-12",
+  "test_name": "Phase 20A: Three-Phase Bullish Optimization",
+  "status": "COMPLETED - INCONCLUSIVE",
+
+  "expected_vs_actual": {
+    "bullish_trades": {
+      "expected": "23 → 50+",
+      "actual": 23,
+      "change": "0 (NO CHANGE)"
+    },
+    "bullish_win_rate": {
+      "expected": "43.5% → 48%+",
+      "actual": 43.48,
+      "change": "0% (NO IMPROVEMENT)"
+    },
+    "bullish_total_pnl": {
+      "expected": "-$31 → +$150-450",
+      "actual": -31.08,
+      "change": "$0 (NO IMPROVEMENT)"
+    },
+    "ensemble_return": {
+      "expected": "14.93% → 15%+ (conservative) or 19%+ (optimistic)",
+      "actual": 14.93,
+      "change": "0% (NO IMPROVEMENT)"
+    }
+  },
+
+  "detailed_results": {
+    "v9v5_bullish_metrics": {
+      "trades": 23,
+      "winning_trades": 10,
+      "losing_trades": 13,
+      "win_rate_percent": 43.478,
+      "total_pnl": -31.08,
+      "avg_pnl_per_trade": -1.351,
+      "sharpe_ratio": null,
+      "max_drawdown_percent": null
+    },
+
+    "ensemble_metrics": {
+      "total_trades": 211,
+      "total_pnl": 1493.13,
+      "final_capital": 11493.13,
+      "return_percent": 14.931,
+      "win_rate_percent": 47.39,
+      "sharpe_ratio": 1.062,
+      "max_drawdown_percent": -6.97,
+      "profit_factor": 1.207
+    },
+
+    "model_contributions": {
+      "v9v5_bullish": {
+        "trades": 23,
+        "win_rate": 43.48,
+        "pnl": -31.08,
+        "pnl_contribution_percent": -2.08
+      },
+      "v8_lateral": {
+        "trades": 152,
+        "win_rate": 49.34,
+        "pnl": 822.05,
+        "pnl_contribution_percent": 55.04
+      },
+      "v3_bearish": {
+        "trades": 36,
+        "win_rate": 41.67,
+        "pnl": 702.16,
+        "pnl_contribution_percent": 47.04
+      }
+    },
+
+    "regime_analysis": {
+      "total_candles": 8760,
+      "bullish_regime_candles": 695,
+      "bullish_regime_percent": 7.87,
+      "lateral_regime_candles": 5914,
+      "lateral_regime_percent": 67.56,
+      "bearish_regime_candles": 2151,
+      "bearish_regime_percent": 24.57,
+      "note": "Market was predominantly lateral/bearish, not bullish"
+    }
+  },
+
+  "phase_analysis": {
+    "fase_1_filter_relaxation": {
+      "status": "FAILED",
+      "changes_made": {
+        "ADX": "25 → 20",
+        "Price_threshold": "> 1.0x EMA200 → > 0.98x EMA200",
+        "RSI": "< 80 → < 85",
+        "Volume": "> 0.8x MA24 → > 0.6x MA24"
+      },
+      "expected_trades": "23 → 55-60",
+      "actual_trades": 23,
+      "conclusion": "Filter relaxation did NOT generate additional bullish signals"
+    },
+    "fase_2_fibonacci_features": {
+      "status": "NEUTRAL",
+      "features_added": 5,
+      "expected_win_rate_improvement": "+3-5%",
+      "actual_improvement": "0%",
+      "analysis": "Features likely filtered out by SelectKBest(k=30) due to low f_classif scores in bullish regime"
+    },
+    "fase_3_exhaustion_alignment": {
+      "status": "NEUTRAL",
+      "features_added": 4,
+      "expected_win_rate_improvement": "+2-3%",
+      "actual_improvement": "0%",
+      "analysis": "New features not statistically significant for sparse bullish regime"
+    }
+  },
+
+  "root_cause_analysis": {
+    "problem": "V9v5 bullish model remains unprofitable (-$31 PnL) despite optimization",
+
+    "market_regime_mismatch": {
+      "bullish_candles_percent": 7.87,
+      "description": "Only 695 out of 8,760 candles (7.9%) met bullish regime criteria, even with relaxed filters",
+      "implication": "Market fundamentals (lateral/bearish) don't support bullish strategy"
+    },
+
+    "filter_relaxation_ineffective": {
+      "finding": "Relaxed filters still produce identical 23 trades",
+      "reason": "Market doesn't provide additional bullish opportunities outside the original strict filters",
+      "lesson": "Filters define market regime where model has expertise - can't force regime through relaxation"
+    },
+
+    "feature_engineering_limits": {
+      "finding": "9 new features (Fibonacci + Exhaustion + Alignment) had zero impact",
+      "reason": "SelectKBest filtered them out as non-predictive",
+      "hypothesis": "In sparse regime (7.9% of candles), statistical correlation too weak to be useful"
+    },
+
+    "fundamental_incompatibility": {
+      "issue": "V9v5 designed for BULL MARKETS, but test period was LATERAL/BEARISH",
+      "evidence": "V8 (Lateral) +$822 PnL, V3 (Bearish) +$702 PnL, V9v5 (Bullish) -$31 PnL",
+      "conclusion": "Model specialization > feature engineering when market regime misaligned"
+    }
+  },
+
+  "comparison_to_phase_18_baseline": {
+    "metric": "V9v5 bullish metrics",
+    "phase_18": {
+      "trades": 23,
+      "win_rate": 43.5,
+      "pnl": -31.08
+    },
+    "phase_20a": {
+      "trades": 23,
+      "win_rate": 43.48,
+      "pnl": -31.08
+    },
+    "improvement": "ZERO - Identical results"
+  },
+
+  "key_metrics_phase_20a": {
+    "total_features": 94,
+    "features_selected": 30,
+    "selection_method": "SelectKBest(k=30) with f_classif",
+    "model_training": "5-fold TimeSeriesSplit",
+    "backtest_period": "2024-11-12 to 2025-11-12",
+    "backtest_candles": 8760
+  },
+
+  "lessons_learned": {
+    "what_didnt_work": [
+      "Feature engineering alone cannot overcome market regime mismatch",
+      "Filter relaxation without market context is ineffective",
+      "Adding features automatically doesn't improve model when new features aren't predictive"
+    ],
+    "what_worked": [
+      "V8 (Lateral) was profitable in lateral market (+$822)",
+      "V3 (Bearish) was profitable in bearish market (+$702)",
+      "Specialization beats generalization (17.9× Sharpe improvement)"
+    ]
+  }
+}

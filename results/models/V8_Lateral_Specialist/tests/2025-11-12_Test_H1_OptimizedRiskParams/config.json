@@ -1,0 +1,27 @@
+{
+  "test_name": "H1 - V8 Optimized Risk Parameters",
+  "date": "2025-11-12",
+  "model": "V8_Lateral_Specialist",
+  "changes": {
+    "initial_sl_mult": {
+      "from": 2.0,
+      "to": 1.5
+    },
+    "trail_mult": {
+      "from": 1.5,
+      "to": 1.2
+    },
+    "lateral_tp": {
+      "from": 1.5,
+      "to": 1.2
+    },
+    "moderate_tp": {
+      "from": 2.5,
+      "to": 1.8
+    },
+    "strong_tp": {
+      "from": 4.0,
+      "to": 2.5
+    }
+  }
+}

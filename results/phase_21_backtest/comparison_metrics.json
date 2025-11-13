@@ -1,0 +1,26 @@
+{
+  "timestamp": "2025-11-12T19:41:30.655707",
+  "v3_bearish": {
+    "total_trades": 27,
+    "winning_trades": "14",
+    "losing_trades": "13",
+    "win_rate": 51.85185185185185,
+    "total_pnl": -131.36000000000013,
+    "avg_pnl": -4.86518518518519,
+    "profit_factor": 0.9112270481777079,
+    "sharpe_ratio": -0.7069002621643617,
+    "max_drawdown": -0.0
+  },
+  "v8_bearish": {
+    "total_trades": 26,
+    "winning_trades": "13",
+    "losing_trades": "13",
+    "win_rate": 50.0,
+    "total_pnl": -4.369999999998981,
+    "avg_pnl": -0.1680769230768839,
+    "profit_factor": 0.9966408387910102,
+    "sharpe_ratio": -0.02550028130181889,
+    "max_drawdown": -399.40405244218454
+  },
+  "recommendation": "V8_BEARISH"
+}

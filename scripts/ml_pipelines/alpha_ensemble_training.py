@@ -5,9 +5,9 @@ Entrena V5, V2, y V3 en 3 años de datos con 5-fold TimeSeriesSplit.
 Guardar modelos entrenados + métricas para backtesting.
 
 Modelos:
-- V5 (Bearish SHORT): ADX > 30 + Price < EMA200 + EMA50 < EMA200
-- V9v5 (Bullish LONG): 27 < ADX ≤ 30 + Price > EMA200 + MACD > 0 + RSI < 80
-- V8 (Lateral LONG): ADX ≤ 27 (fallback)
+- V9v5_Bullish (LONG): ADX > 25 + Price > EMA200 + MACD > 0 + RSI < 80 + Vol > 0.8×MA24
+- V8_Lateral (LONG): ADX ≤ 25 (fallback)
+- V3_Bearish (SHORT): Price < EMA200 AND ADX > 25
 
 Timeframe: 1-hour
 Dataset: 3 años (26,280 candles)
@@ -38,10 +38,10 @@ warnings.filterwarnings('ignore')
 # CONFIGURATION
 # ================================================================================
 
-DATA_FILE = '/Users/jhonathan/scalpingBot/data/eth_futures_1h_3years.csv'
-TRAIN_SIZE = 17520  # 2 years = 365 days × 24 hours × 2
+DATA_FILE = '/Users/jhonathan/scalpingBot/data/eth_futures_1h_5years.csv'
+TRAIN_SIZE = 30660  # 3.5 years = 365 days × 24 hours × 3.5 (expanded training!)
 TEST_SIZE = 8760    # 1 year = 365 days × 24 hours
-OUTPUT_DIR = '/Users/jhonathan/scalpingBot/results/triple_ensemble/'
+OUTPUT_DIR = '/Users/jhonathan/scalpingBot/results/triple_ensemble_5y/'
 
 # Feature engineering parameters
 TA_LIB_FEATURES = 18
@@ -298,19 +298,20 @@ def triple_barrier_labels(df, tp_mult=TP_ATR_MULT, sl_mult=SL_ATR_MULT, n_bars=N
 # STEP 4: FILTER FUNCTIONS FOR REGIME-SPECIFIC TRAINING
 # ================================================================================
 
-def filter_v5_bearish(df):
-    """Filter for V5 bearish specialist training"""
+def filter_v3_bearish(df):
+    """Filter for V3 bearish specialist training - HYPOTHESIS 2: Strengthen entry filter"""
+    # H2: Require ADX > 30 (stronger downtrend) + MACD < 0 OR RSI < 35 (bearish confirmation)
     mask = (
         (df['adx'] > 30) &
         (df['Close'] < df['ema_200']) &
-        (df['ema_50'] < df['ema_200'])
+        ((df['macd'] < 0) | (df['rsi'] < 35))
     )
     return df[mask].copy()
 
 def filter_v9v5_bullish(df):
     """Filter for V9v5 bullish specialist training"""
     mask = (
-        (27 < df['adx']) & (df['adx'] <= 30) &
+        (df['adx'] > 25) &
         (df['Close'] > df['ema_200']) &
         (df['macd'] > 0) &
         (df['rsi'] < 80) &
@@ -320,7 +321,7 @@ def filter_v9v5_bullish(df):
 
 def filter_v8_lateral(df):
     """Filter for V8 lateral specialist training"""
-    mask = (df['adx'] <= 27)
+    mask = (df['adx'] <= 25)
     return df[mask].copy()
 
 # ================================================================================
@@ -462,25 +463,25 @@ results = {}
 print("\nSTEP 3: Training Models...")
 print("-" * 80)
 
-# V5 - Bearish
-print("\nTraining V5 (Bearish SHORT)...")
-v5_result = train_model('V5_BEARISH', train_df, filter_v5_bearish)
-if v5_result:
-    results['V5'] = v5_result
-    print(f"✓ V5 trained successfully")
+# V3 - Bearish
+print("\nTraining V3 (Bearish SHORT)...")
+v3_result = train_model('V3_BEARISH', train_df, filter_v3_bearish)
+if v3_result:
+    results['V3_Bearish'] = v3_result
+    print(f"✓ V3 trained successfully")
 
 # V9v5 - Bullish
 print("\n\nTraining V9v5 (Bullish LONG)...")
 v9v5_result = train_model('V9v5_BULLISH', train_df, filter_v9v5_bullish)
 if v9v5_result:
-    results['V2'] = v9v5_result
+    results['V9v5_Bullish'] = v9v5_result
     print(f"✓ V9v5 trained successfully")
 
 # V8 - Lateral
 print("\n\nTraining V8 (Lateral LONG)...")
 v8_result = train_model('V8_LATERAL', train_df, filter_v8_lateral)
 if v8_result:
-    results['V3'] = v8_result
+    results['V8_Lateral'] = v8_result
     print(f"✓ V8 trained successfully")
 
 # ================================================================================

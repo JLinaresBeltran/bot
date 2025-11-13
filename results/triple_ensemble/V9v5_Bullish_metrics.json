@@ -1,0 +1,37 @@
+{
+  "model": "V9v5_Bullish",
+  "training_time": 4.24978494644165,
+  "num_features": 79,
+  "fold_metrics": [
+    {
+      "fold": 0,
+      "train_acc": 0.9127272727272727,
+      "val_acc": 0.40370370370370373,
+      "best_iteration": 0
+    },
+    {
+      "fold": 1,
+      "train_acc": 0.8917431192660551,
+      "val_acc": 0.25925925925925924,
+      "best_iteration": 0
+    },
+    {
+      "fold": 2,
+      "train_acc": 0.8969325153374234,
+      "val_acc": 0.6296296296296297,
+      "best_iteration": 22
+    },
+    {
+      "fold": 3,
+      "train_acc": 0.8589861751152074,
+      "val_acc": 0.6407407407407407,
+      "best_iteration": 11
+    },
+    {
+      "fold": 4,
+      "train_acc": 0.8922509225092251,
+      "val_acc": 0.7407407407407407,
+      "best_iteration": 47
+    }
+  ]
+}

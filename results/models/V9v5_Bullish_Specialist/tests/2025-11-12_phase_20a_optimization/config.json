@@ -1,0 +1,81 @@
+{
+  "test_name": "Phase 20A: Three-Phase Bullish Optimization",
+  "date": "2025-11-12",
+  "test_type": "Filter Relaxation + Feature Engineering",
+  "duration": "Phase 20A (3 sub-phases)",
+  "description": "Attempt to improve V9v5 bullish model performance through: (1) Filter relaxation, (2) Fibonacci features, (3) Exhaustion+Alignment detection",
+
+  "phases": {
+    "fase_1_filter_relaxation": {
+      "name": "FASE 1: Filter Relaxation",
+      "changes": {
+        "ADX_threshold": {"from": 25, "to": 20},
+        "Price_vs_EMA200": {"from": "> 1.0x", "to": "> 0.98x"},
+        "RSI_threshold": {"from": "< 80", "to": "< 85"},
+        "Volume_threshold": {"from": "> 0.8x MA24", "to": "> 0.6x MA24"}
+      },
+      "expected_impact": "Increase trades from 23 to 50-60",
+      "expected_win_rate": "43.5% → 48%+"
+    },
+    "fase_2_fibonacci_features": {
+      "name": "FASE 2: Fibonacci Retracement Features",
+      "features_added": [
+        "swing_high (100-candle lookback)",
+        "swing_low (100-candle lookback)",
+        "fibo_0.382 (retracement level)",
+        "fibo_0.500 (retracement level)",
+        "fibo_0.618 (retracement level)",
+        "dist_to_fibo_0.382 (distance normalized)",
+        "dist_to_fibo_0.500 (distance normalized)",
+        "dist_to_fibo_0.618 (distance normalized)",
+        "fibo_range (swing range normalized)",
+        "price_position_in_swing (0-1 scale)"
+      ],
+      "count": 5,
+      "expected_impact": "Identify retracement levels for optimal entry",
+      "expected_win_rate_improvement": "+3-5%"
+    },
+    "fase_3_exhaustion_alignment": {
+      "name": "FASE 3: Exhaustion + Alignment Detection",
+      "features_added": [
+        "bullish_exhaustion (RSI>70 declining + low volume)",
+        "momentum_decay (MACD losing strength)",
+        "bullish_alignment (0-5 indicator score)",
+        "alignment_strength (0-1 weighted confluence)"
+      ],
+      "count": 4,
+      "expected_impact": "Avoid entries at weak tops, require multi-indicator confirmation",
+      "expected_win_rate_improvement": "+2-3%"
+    }
+  },
+
+  "model_configuration": {
+    "base_model": "V9v5_Bullish_Specialist",
+    "original_features": 85,
+    "features_after_phase_2": 90,
+    "features_after_phase_3": 94,
+    "feature_selection": "SelectKBest(k=30)",
+    "training_data": "17520 candles (730 days)"
+  },
+
+  "backtest_parameters": {
+    "test_set_period": "2024-11-12 to 2025-11-12 (365 days)",
+    "initial_capital": 10000,
+    "data_source": "eth_futures_1h_3years.csv"
+  },
+
+  "expected_ensemble_improvement": {
+    "conservative_scenario": {
+      "description": "Only FASE 1 successful",
+      "bullish_pnl_change": "-$31 → +$150 (+$181)",
+      "ensemble_pnl_change": "+$1,493 → +$1,643 (+$150)",
+      "ensemble_return_change": "14.93% → 16.43% (+1.5%)"
+    },
+    "optimistic_scenario": {
+      "description": "All FASES 1-3 successful",
+      "bullish_pnl_change": "-$31 → +$450 (+$481)",
+      "ensemble_pnl_change": "+$1,493 → +$1,943 (+$450)",
+      "ensemble_return_change": "14.93% → 19.43% (+4.5%)"
+    }
+  }
+}

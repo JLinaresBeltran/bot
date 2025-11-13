@@ -1,0 +1,20 @@
+{
+  "status": "SUCCESS",
+  "test_name": "H2.A - V9v5 Relaxed Volume Filter (0.7)",
+  "period": "2024-11-12 02:00:00 to 2025-11-12 01:00:00",
+  "candles": 8760,
+  "capital": 10000,
+  "total_trades": 28,
+  "v9v5_trades": 28,
+  "winning_trades": 12,
+  "losing_trades": 16,
+  "win_rate": 42.857142857142854,
+  "total_pnl": -134.6459387133043,
+  "final_capital": 9865.354061286696,
+  "return_pct": -1.346459387133043,
+  "avg_pnl": -4.808783525475154,
+  "sharpe_ratio": -4.254991808388713,
+  "max_drawdown": -1.8795478039143685,
+  "profit_factor": 0.47392820769026944,
+  "regime_changes": 862
+}

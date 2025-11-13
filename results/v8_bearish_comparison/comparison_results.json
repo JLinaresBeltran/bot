@@ -1,0 +1,31 @@
+{
+  "timestamp": "2025-11-12T21:31:35.666569",
+  "capital_inicial": 10000.0,
+  "period": "2023-11-09 to 2025-11-08",
+  "v8_bearish_original": {
+    "total_trades": 409,
+    "winning_trades": 284.0,
+    "losing_trades": 125.0,
+    "win_rate": 69.43765281173594,
+    "total_pnl": -5541.915924146697,
+    "total_pnl_pct": -55.419159241466964,
+    "profit_factor": 0.7363429230337848,
+    "capital_final": 4458.084075853303
+  },
+  "v8_bearish_enhanced": {
+    "total_trades": 409,
+    "winning_trades": 284.0,
+    "losing_trades": 125.0,
+    "win_rate": 69.43765281173594,
+    "total_pnl": -5541.915924146697,
+    "total_pnl_pct": -55.419159241466964,
+    "profit_factor": 0.7363429230337848,
+    "capital_final": 4458.084075853303
+  },
+  "improvement": {
+    "trades_change": 0,
+    "pnl_change": 0.0,
+    "roi_change": 0.0,
+    "win_rate_change": 0.0
+  }
+}

@@ -1,0 +1,69 @@
+❌ RECHAZADO - CATASTROPHIC FAILURE
+
+RESULTADO: Test H1 - Disable Regime Change Exits
+FECHA: 2025-11-12
+STATUS: REVERTED IMMEDIATELY
+
+HYPOTHESIS TESTED:
+"Allow V3 trades to develop longer by ignoring regime changes. Only exit on SL/TP or 72h timer."
+
+EXPECTED IMPACT:
+- V3 PnL: -$9 → +$200+ (improve by holding winners longer)
+- V3 Win Rate: 28.8% → >35%
+- Ensemble Return: 7.82% → >8.5%
+
+ACTUAL IMPACT:
+- Baseline Ensemble Return: +7.82% → H1 Return: -8.52%
+- ❌ DEGRADATION: -16.34% (-$1,634.60 PnL swing)
+- V3 PnL: -$9 → -$208.25 (worse by $199.25)
+- Ensemble totally collapsed: V8 went from +$822 to -$627.86
+
+DETAILED ANALYSIS:
+
+1. THE PROBLEM:
+   H1 created a catastrophic failure by forcing V3 to hold every single trade for 72 bars.
+   - V3 baseline: 66 trades with mixed exit reasons (64 regime changes, 2 hold-to-72h)
+   - H1 test: 44 trades with ONLY hold-to-72h exits (100%)
+   - Result: Trading weak short signals to their 72-hour death
+
+2. WHY IT FAILED:
+   - V3 entry filter (ADX > 25, Price < EMA200) identifies WEAK downtrends
+   - In choppy 2024-2025 market, weak downtrends frequently BOUNCE
+   - Original design: Regime change exit = cut losses fast when bounce detected
+   - H1 modification: Held bounces to completion (-$4.73 avg trade)
+   - Catastrophic: V8 also degraded (-$627) due to holding positions longer overall
+
+3. ROOT CAUSE:
+   The analysis in ANALISIS_V3_REPAIR.md identified that "V3 is profitable when held >24 bars (68.4% WR)"
+   This was MISLEADING because:
+   - Those successful 72h trades were trades that SHOULD have been successful
+   - The 64 regime-change exits were NOT cutting winners short - they were PROTECTING against bounces
+   - Holding weak bearish entries through bounces = guaranteed losses
+
+4. LESSON LEARNED:
+   Regime change exits are NOT a problem for V3 - they're a FEATURE.
+   V3 problem is not "exits too early" but rather "enters in weak moments".
+
+RECOMMENDATION - PATH FORWARD:
+
+Hypothesis 1 is ABANDONED. Return to Hypothesis 2.
+
+The real issue is ENTRY QUALITY, not EXIT TIMING.
+
+NEXT TEST - Hypothesis 2 (Strengthen Entry Filter):
+- Change from: ADX > 25, Price < EMA200
+- Change to: ADX > 30, Price < EMA200, AND (MACD < 0 OR RSI < 35)
+- This will reduce false entries in choppy/bouncy markets
+- Expected: Fewer trades, higher quality, better win rate
+- Projected improvement: 40-50 trades at 40-50% WR (+$200-300 PnL)
+
+CRITICAL FINDING:
+Do NOT modify exit logic. The current exit strategy is working as designed.
+Focus on improving ENTRY QUALITY instead.
+
+ACTIONS TAKEN:
+- ✅ H1 reverted (V3_INDEPENDENT_EXITS = False)
+- ✅ Configuration preserved for future reference
+- ✅ Lesson documented
+
+STATUS: Ready for Hypothesis 2 (Entry Filter Strengthening)

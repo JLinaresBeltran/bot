@@ -1,0 +1,20 @@
+{
+  "status": "SUCCESS",
+  "test_name": "H1 - V8 Optimized Parameters",
+  "period": "2024-11-12 02:00:00 to 2025-11-12 01:00:00",
+  "candles": 8760,
+  "capital": 10000,
+  "total_trades": 225,
+  "v8_trades": 225,
+  "winning_trades": 109,
+  "losing_trades": 116,
+  "win_rate": 48.44444444444444,
+  "total_pnl": 702.5905447044977,
+  "final_capital": 10702.590544704497,
+  "return_pct": 7.025905447044976,
+  "avg_pnl": 3.122624643131101,
+  "sharpe_ratio": 1.211440660948984,
+  "max_drawdown": -4.9448452739762185,
+  "profit_factor": 1.1962712663426518,
+  "regime_changes": 835
+}

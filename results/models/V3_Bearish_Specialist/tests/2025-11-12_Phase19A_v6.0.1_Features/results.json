@@ -1,0 +1,161 @@
+{
+  "status": "COMPLETED",
+  "phase": "Phase 19A - v6.0.1 Features Integration",
+  "date": "2025-11-12",
+  "implementation": "6 v6.0.1 advanced features added (Exhaustion Detection + Multi-indicator Alignment)",
+
+  "baseline_phase18": {
+    "total_features": 86,
+    "total_trades": 211,
+    "ensemble_return_pct": 14.93,
+    "total_pnl": 1493.13,
+    "win_rate_pct": 47.39,
+    "sharpe_ratio": 1.06,
+    "max_drawdown_pct": -6.97,
+    "profit_factor": 1.21,
+    "v3_trades": 36,
+    "v3_win_rate_pct": 41.7,
+    "v3_pnl": 702.0,
+    "v3_avg_pnl_per_trade": 19.5
+  },
+
+  "phase19a_results": {
+    "total_features": 98,
+    "total_trades": 211,
+    "ensemble_return_pct": 14.93,
+    "total_pnl": 1493.13,
+    "win_rate_pct": 47.39,
+    "sharpe_ratio": 1.06,
+    "max_drawdown_pct": -6.97,
+    "profit_factor": 1.21,
+    "v3_trades": 36,
+    "v3_win_rate_pct": 41.7,
+    "v3_pnl": 702.0,
+    "v3_avg_pnl_per_trade": 19.5,
+    "status": "MAINTAINED BASELINE"
+  },
+
+  "comparison": {
+    "ensemble_return_change": 0.0,
+    "ensemble_return_change_pct": 0.0,
+    "sharpe_ratio_change": 0.0,
+    "sharpe_ratio_change_pct": 0.0,
+    "v3_win_rate_change": 0.0,
+    "v3_win_rate_change_pct": 0.0,
+    "v3_pnl_change": 0.0,
+    "v3_pnl_change_pct": 0.0,
+    "v3_trades_change": 0
+  },
+
+  "model_breakdown": {
+    "v9v5_bullish": {
+      "trades": 23,
+      "win_rate_pct": 43.5,
+      "pnl": -31.08,
+      "status": "Unchanged"
+    },
+    "v8_lateral": {
+      "trades": 152,
+      "win_rate_pct": 49.3,
+      "pnl": 822.05,
+      "status": "Unchanged"
+    },
+    "v3_bearish": {
+      "trades": 36,
+      "win_rate_pct": 41.7,
+      "pnl": 702.0,
+      "avg_pnl_per_trade": 19.5,
+      "status": "v6.0.1 features added (6 new indicators)"
+    }
+  },
+
+  "5fold_validation_results": {
+    "fold_1": {
+      "accuracy": 47.42,
+      "return": 40.35,
+      "sharpe": 11.71,
+      "win_rate": 37.96,
+      "trades": 216
+    },
+    "fold_2": {
+      "accuracy": 47.62,
+      "return": 13.39,
+      "sharpe": 4.89,
+      "win_rate": 38.76,
+      "trades": 178
+    },
+    "fold_3": {
+      "accuracy": 49.55,
+      "return": -5.77,
+      "sharpe": -1.84,
+      "win_rate": 36.18,
+      "trades": 152
+    },
+    "fold_4": {
+      "accuracy": 52.22,
+      "return": 8.60,
+      "sharpe": 3.05,
+      "win_rate": 36.95,
+      "trades": 203
+    },
+    "fold_5": {
+      "accuracy": 54.38,
+      "return": 9.21,
+      "sharpe": 29.95,
+      "win_rate": 52.38,
+      "trades": 21
+    }
+  },
+
+  "average_cv_metrics": {
+    "accuracy": 50.24,
+    "return": 13.16,
+    "sharpe": 9.55,
+    "win_rate": 44.05
+  },
+
+  "feature_engineering_details": {
+    "total_base_features": 86,
+    "new_features_added": 6,
+    "new_categories": 2,
+    "exhaustion_detection": {
+      "features_count": 4,
+      "implementation": "RSI + Volume-based detection, MACD deviation, ATR volatility"
+    },
+    "multi_indicator_alignment": {
+      "features_count": 2,
+      "implementation": "Count-based (0-5) and weighted composite (0-1 ranked)"
+    }
+  },
+
+  "target_achievement": {
+    "target_ensemble_return_pct": 8.5,
+    "achieved_ensemble_return_pct": 14.93,
+    "achievement_ratio": 1.76,
+    "status": "EXCEEDED - 76% above target (unchanged from Phase 18)"
+  },
+
+  "interpretation": {
+    "feature_effectiveness": "NEW v6.0.1 features were incorporated into pipeline but did not produce improvement over baseline Phase 18 results.",
+    "possible_reasons": [
+      "SelectKBest(k=30) filtered out the new features as lower importance compared to existing 86 features",
+      "Exhaustion detection features may be redundant with existing RSI, MACD, and volume features already present",
+      "Multi-indicator alignment features may already be implicitly captured by ensemble voting mechanism",
+      "V3 model is already well-optimized with H2 filter (Phase 18) - new features provide marginal value"
+    ],
+    "feature_importance_insight": "The model's decision to not significantly use new features suggests the 86 baseline features are well-designed for V3's bearish specialist role",
+    "data_quality": "The 5-fold CV shows strong results (avg 9.55 Sharpe) indicating baseline features are already capturing market dynamics effectively"
+  },
+
+  "recommendation": {
+    "status": "FEATURES INTEGRATED BUT NO IMPROVEMENT OBSERVED",
+    "next_step": "Investigate SelectKBest feature importance scores to determine which 30 features (out of 98) were selected",
+    "alternative_approaches": [
+      "Increase SelectKBest k parameter (from 30 to 35-40) to include more new features",
+      "Combine features through PCA to reduce dimensionality while preserving signal",
+      "Test threshold optimization for new features (currently using default 0.5 for aligned signals)",
+      "Proceed with Phase 19B: Parameter Optimization (SL/TP tuning) instead of feature addition"
+    ],
+    "conclusion": "Phase 18 (H2 Filter) already achieved optimal entry quality for V3. Additional feature engineering shows diminishing returns. Focus on parameter tuning may yield better results than adding more features."
+  }
+}

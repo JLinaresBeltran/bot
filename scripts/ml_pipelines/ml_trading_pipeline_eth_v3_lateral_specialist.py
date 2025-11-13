@@ -22,20 +22,22 @@ from utils.dynamic_sltp import (
 )
 
 # ============================================================================
-# ML TRADING PIPELINE ETH 1H - V8 DYNAMIC SL/TP
+# ML TRADING PIPELINE ETH 1H - V3 BEARISH SPECIALIST (PHASE 19A)
 # ============================================================================
-# ARQUITECTURA: V7B + Dynamic Stop Loss & Take Profit
-# FEATURES:
-#   - Trailing SL based on ATR (moves with price)
-#   - Dynamic TP based on ADX regime (lateral/moderate/strong trend)
-#   - Early exit conditions (regime change, RSI divergence, Fibonacci)
-# Target: Adaptive position management during trade execution
+# ARQUITECTURA: V3 + Advanced v6.0.1 Features (Exhaustion + Alignment)
+# FEATURES: 98 total (86 base + 6 v6.0.1 new + 6 optimized)
+#   - 5 categories v6.0.1: Non-linear interactions, Microstructure, Volume
+#   - 4 Exhaustion detection: Bearish/Bullish/Momentum/Volatility
+#   - 2 Multi-indicator alignment: Count + Strength
+#   - Dynamic SL/TP for SHORT positions
+#   - Early exits with regime detection
+# Target: Improved entry quality for bearish markets (SHORT positions)
 # ============================================================================
 
 print("=" * 80)
-print("ML TRADING PIPELINE ETH 1H - V8 DYNAMIC SL/TP")
-print("Arquitectura: V7B + Dynamic Stop Loss & Take Profit")
-print("Features: Trailing SL, Dynamic TP, Early Exit Signals")
+print("ML TRADING PIPELINE ETH 1H - V3 BEARISH SPECIALIST (PHASE 19A)")
+print("Arquitectura: V3 + v6.0.1 Features + Exhaustion Detection")
+print("Features: 98 advanced indicators (86 base + 6 new v6.0.1 + 6 optimized)")
 print("=" * 80)
 print()
 
@@ -90,12 +92,12 @@ print()
 # ============================================================================
 
 print("=" * 80)
-print("3. FEATURE ENGINEERING - 87 FEATURES (V5 + Fibonacci)")
+print("3. FEATURE ENGINEERING - 98 FEATURES (V5 + Fibonacci + v6.0.1 Advanced)")
 print("=" * 80)
 print()
 
 # === CATEGORÍA 1: TA-LIB CORE (15 FEATURES) ===
-print("   [1/10] TA-Lib Core (15 features)...")
+print("   [1/12] TA-Lib Core (15 features)...")
 
 close = df['Close'].values.astype(np.float64)
 high = df['High'].values.astype(np.float64)
@@ -143,7 +145,7 @@ df['minus_di'] = talib.MINUS_DI(high, low, close, timeperiod=14)
 print("      ✓ 15 TA-Lib features (ADX incluido para regime filter)")
 
 # === CATEGORÍA 2: PATRONES TÉCNICOS (10 FEATURES) ===
-print("   [2/10] Patrones Técnicos (10 features)...")
+print("   [2/12] Patrones Técnicos (10 features)...")
 
 def detect_double_top_bottom(df, window=30, tolerance=0.015):
     df['double_top'] = 0
@@ -213,7 +215,7 @@ df = detect_ma_crossover(df)
 print("      ✓ 10 patrones técnicos")
 
 # === CATEGORÍA 3: VELAS JAPONESAS (7 FEATURES) ===
-print("   [3/10] Velas Japonesas (7 features)...")
+print("   [3/12] Velas Japonesas (7 features)...")
 
 df['cdl_hammer'] = talib.CDLHAMMER(open_prices, high, low, close)
 df['cdl_shooting_star'] = talib.CDLSHOOTINGSTAR(open_prices, high, low, close)
@@ -226,7 +228,7 @@ df['cdl_three_black_crows'] = talib.CDL3BLACKCROWS(open_prices, high, low, close
 print("      ✓ 7 patrones de velas")
 
 # === CATEGORÍA 4: FEATURES TEMPORALES (5 FEATURES) ===
-print("   [4/10] Features Temporales (5 features)...")
+print("   [4/12] Features Temporales (5 features)...")
 
 df['hour'] = df.index.hour
 df['day_of_week'] = df.index.dayofweek
@@ -237,7 +239,7 @@ df['volatility_24h'] = df['Close'].rolling(window=24).std() / df['Close'].rollin
 print("      ✓ 5 features temporales")
 
 # === CATEGORÍA 5: FEATURES COMPUESTAS (8 FEATURES) ===
-print("   [5/10] Features Compuestas (8 features)...")
+print("   [5/12] Features Compuestas (8 features)...")
 
 df['momentum_score'] = (
     df['Close'].pct_change(1).rank(pct=True) * 0.3 +
@@ -267,7 +269,7 @@ df['volatility_regime'] = pd.qcut(
 print("      ✓ 8 features compuestas")
 
 # === CATEGORÍA 6: FEATURES DE INTERACCIÓN (4 FEATURES) ===
-print("   [6/10] Features de Interacción (4 features)...")
+print("   [6/12] Features de Interacción (4 features)...")
 
 df['candle_body'] = abs(df['Close'] - df['Open'])
 df['candle_range'] = df['High'] - df['Low']
@@ -281,7 +283,7 @@ df['vol_mom'] = vol_fast_ema - vol_slow_ema
 print("      ✓ 4 features de interacción")
 
 # === CATEGORÍA 7: INTERACCIONES NO LINEALES V6.0.1 (5 FEATURES) ===
-print("   [7/10] Interacciones No Lineales V6.0.1 (5 features)...")
+print("   [7/12] Interacciones No Lineales V6.0.1 (5 features)...")
 
 df['volume_ma_24'] = df['Volume'].rolling(24).mean()
 df['volume_ratio'] = df['Volume'] / (df['volume_ma_24'] + 1e-10)
@@ -311,7 +313,7 @@ df['momentum_cycle'] = (
 print("      ✓ 5 interacciones no lineales")
 
 # === CATEGORÍA 8: MICROESTRUCTURA DE VELAS V6.0.1 (5 FEATURES) ===
-print("   [8/10] Microestructura de Velas V6.0.1 (5 features)...")
+print("   [8/12] Microestructura de Velas V6.0.1 (5 features)...")
 
 df['body_to_upper_wick'] = (
     df['candle_body'] /
@@ -340,7 +342,7 @@ df['sequence_momentum'] = (
 print("      ✓ 5 features de microestructura")
 
 # === CATEGORÍA 9: VOLUMEN AVANZADO V6.0.1 (4 FEATURES) ===
-print("   [9/10] Volumen Avanzado V6.0.1 (4 features)...")
+print("   [9/12] Volumen Avanzado V6.0.1 (4 features)...")
 
 df['buying_pressure'] = np.where(
     df['Close'] > df['Open'],
@@ -384,9 +386,9 @@ df['FUNDING_RATE_VOL'] = df['funding_rate'].rolling(window=24).std()
 print("      ✓ 12 features originales")
 
 # ============================================================================
-# 10. CATEGORÍA NUEVA: FIBONACCI RETRACEMENT (5 FEATURES)
+# 10. FIBONACCI RETRACEMENT (5 FEATURES)
 # ============================================================================
-print("   [10/10] Fibonacci Retracement (5 features) ⭐")
+print("   [10/12] Fibonacci Retracement (5 features) ⭐")
 print()
 
 FIBO_LOOKBACK = 100
@@ -409,6 +411,61 @@ df['price_position_in_swing'] = (df['Close'] - df['swing_low']) / (
 )
 
 print("      ✓ 5 features de Fibonacci Retracement")
+print()
+
+# === CATEGORÍA 11: DETECCIÓN DE EXHAUSTION (4 FEATURES) ===
+print("   [11/12] Detección de Exhaustion (4 features)...")
+
+# Feature 1: Bearish Exhaustion (oversold + RSI rising + low volume)
+df['bearish_exhaustion'] = (
+    (df['rsi'] < 30) &
+    (df['rsi'].diff() > 0) &
+    (df['Volume'] < df['Volume'].rolling(24).mean())
+).astype(int)
+
+# Feature 2: Bullish Exhaustion (overbought + RSI falling + low volume) - útil para detectar reversión SHORT
+df['bullish_exhaustion'] = (
+    (df['rsi'] > 70) &
+    (df['rsi'].diff() < 0) &
+    (df['Volume'] < df['Volume'].rolling(24).mean())
+).astype(int)
+
+# Feature 3: Momentum Decay (MACD desviación del promedio reciente)
+df['momentum_decay'] = (
+    df['macd_hist'] - df['macd_hist'].rolling(10).mean()
+) / (df['macd_hist'].rolling(10).std() + 1e-10)
+
+# Feature 4: Volatility Expansion (ATR vs 20-period mean)
+df['volatility_expansion'] = (
+    df['atr'] / (df['atr'].rolling(20).mean() + 1e-10)
+)
+
+print("      ✓ 4 features de detección de exhaustion")
+
+# === CATEGORÍA 12: INDICADOR DE ALINEACIÓN MULTI-INDICADOR (2 FEATURES) ===
+print("   [12/12] Indicador de Alineación Multi-Indicador (2 features)...")
+
+# Feature 1: Bullish Alignment (count de señales bullish)
+# Cuenta cuántos indicadores dan señal bullish
+df['bullish_alignment'] = (
+    (df['ema_9'] > df['ema_21']).astype(int) +
+    (df['ema_50'] > df['ema_200']).astype(int) +
+    (df['macd_hist'] > 0).astype(int) +
+    (df['rsi'] > 50).astype(int) +
+    (df['Close'] > df['bb_middle']).astype(int)
+)  # Score 0-5
+
+# Feature 2: Alignment Strength (weighted composite - más sofisticado)
+# Combina dirección con magnitud
+df['alignment_strength'] = (
+    ((df['ema_9'] - df['ema_21']).abs() / (df['ema_21'].abs() + 1e-10)) * 0.2 +
+    ((df['ema_50'] - df['ema_200']).abs() / (df['ema_200'].abs() + 1e-10)) * 0.2 +
+    (df['macd_hist'].abs() / (df['macd_hist'].rolling(20).max().abs() + 1e-10)) * 0.2 +
+    ((df['rsi'] - 50).abs() / 50) * 0.2 +
+    (df['bb_position'].abs()) * 0.2
+).rank(pct=True)
+
+print("      ✓ 2 features de alineación multi-indicador")
 print()
 
 # Limpiar NaNs

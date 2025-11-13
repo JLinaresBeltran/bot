@@ -1,0 +1,37 @@
+{
+  "timestamp": "2025-11-12T20:06:07.500285",
+  "capital_inicial": 10000.0,
+  "risk_per_trade": 0.025,
+  "nuevo_ensemble": {
+    "total_trades": 77,
+    "winning_trades": "14",
+    "losing_trades": "24",
+    "win_rate": 18.181818181818183,
+    "total_pnl": -1759.7394504902086,
+    "avg_pnl": -22.853759097275436,
+    "total_pnl_pct": -17.597394504902088,
+    "profit_factor": 0.5490321005980207,
+    "sharpe_ratio": -3.126158664312057,
+    "max_drawdown": -0.0,
+    "capital_final": 8240.260549509792,
+    "largest_win": 171.4822732779967,
+    "largest_loss": -249.99999999999994
+  },
+  "anterior_ensemble": {
+    "total_trades": 77,
+    "winning_trades": "14",
+    "losing_trades": "24",
+    "win_rate": 18.181818181818183,
+    "total_pnl": -1759.7394504902086,
+    "avg_pnl": -22.853759097275436,
+    "total_pnl_pct": -17.597394504902088,
+    "profit_factor": 0.5490321005980207,
+    "sharpe_ratio": -3.126158664312057,
+    "max_drawdown": -0.0,
+    "capital_final": 8240.260549509792,
+    "largest_win": 171.4822732779967,
+    "largest_loss": -249.99999999999994
+  },
+  "pnl_difference": 0.0,
+  "recommendation": "ANALIZAR"
+}

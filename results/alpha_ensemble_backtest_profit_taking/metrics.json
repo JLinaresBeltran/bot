@@ -1,0 +1,21 @@
+{
+  "total_trades": 36,
+  "winning_trades": 33,
+  "losing_trades": 3,
+  "win_rate": 91.66666666666666,
+  "total_pnl": 1218.3200000000008,
+  "total_pnl_pct": 12.183200000000008,
+  "avg_win": 37.59606060606063,
+  "avg_loss": -7.4500000000000455,
+  "profit_factor": 55.510961968679794,
+  "sharpe_ratio": 29.893838001952673,
+  "max_drawdown": -4.436805070586818,
+  "largest_win": 75.03999999999996,
+  "largest_loss": -13.160000000000082,
+  "tp1_exits": 18,
+  "tp2_exits": 14,
+  "tsl_exits": 4,
+  "partial_closes": 18,
+  "timestamp": "2025-11-12 21:54:59.341177",
+  "strategy": "Dual_Profit_Taking_with_TSL"
+}

@@ -1,0 +1,20 @@
+❌ RECHAZADO
+
+RESULTADO: Test H1 - V8 Optimized Parameters
+FECHA: 2025-11-12
+
+Baseline V8 PnL: $822.00
+Test H1 V8 PnL: $702.59
+Improvement: $-119.41 (-14.5%)
+
+RAZÓN: Degradation of $-119.41 (-14.5%)
+
+MÉTRICAS:
+- Win Rate: 48.44% (baseline: 49.3%)
+- Sharpe: 1.21 (baseline: ~0.8 for V8)
+- Max DD: -4.94% (baseline: ~3%)
+
+LECCIÓN: Reducing V8 parameters (SL, TP, trailing) degrades profitability.
+The tighter stops may be too aggressive and cut winners short.
+
+ACCIÓN: Revert to baseline parameters or test alternative configs

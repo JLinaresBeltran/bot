@@ -1,0 +1,38 @@
+{
+  "status": "FAILED",
+  "test_name": "H1 - Disable Regime Change Exits for V3",
+  "date": "2025-11-12",
+  "baseline_ensemble": {
+    "return_pct": 7.82,
+    "total_pnl": 782.15,
+    "total_trades": 241,
+    "v3_trades": 66,
+    "v3_pnl": -9,
+    "v3_win_rate": 28.79,
+    "sharpe": 0.51
+  },
+  "h1_test_ensemble": {
+    "return_pct": -8.52,
+    "total_pnl": -852.45,
+    "total_trades": 166,
+    "v3_trades": 44,
+    "v3_pnl": -208.25,
+    "v3_win_rate": 45.45,
+    "sharpe": -0.61
+  },
+  "comparison": {
+    "return_degradation_pct": -16.34,
+    "pnl_degradation": -1634.6,
+    "v3_pnl_degradation": -199.25,
+    "finding": "CATASTROPHIC FAILURE - Disabling regime exits made ensemble MUCH WORSE"
+  },
+  "analysis": {
+    "v3_exit_reason": "100% Hold_Period_72h exits (all trades held full 72 bars)",
+    "v3_avg_bars_held": 73.0,
+    "root_cause": "V3 enters at weak bearish signals (ADX ~25) and prices REBOUND. Without regime exits to cut losses, positions bleed until 72h timer",
+    "v8_degradation": -627.86,
+    "v9v5_degradation": -16,
+    "ensemble_degradation": -852.45,
+    "lesson": "Regime change exits are ESSENTIAL protection for V3 in choppy markets. Holding weak positions longer = bigger losses"
+  }
+}

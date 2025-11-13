@@ -1,0 +1,12 @@
+{
+  "test_name": "H2.A - V9v5 Bullish Specialist Volume Filter Relaxation",
+  "date": "2025-11-12",
+  "model": "V9v5_Bullish_Specialist",
+  "changes": {
+    "volume_threshold": {
+      "from": 0.8,
+      "to": 0.7
+    },
+    "relaxation_percent": 12.5
+  }
+}

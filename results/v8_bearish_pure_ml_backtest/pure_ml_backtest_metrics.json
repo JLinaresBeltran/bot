@@ -1,0 +1,35 @@
+{
+  "timestamp": "2025-11-12T21:42:20.143037",
+  "strategy": "V8_BEARISH_PURE_ML",
+  "description": "Pure ML backtest without regime filters",
+  "model": "V8_Bearish_Enhanced_model.pkl",
+  "total_features": 28,
+  "capital_inicial": 10000.0,
+  "capital_final": 5440.390638012321,
+  "risk_per_trade": 0.025,
+  "tp_mult": 1.5,
+  "sl_mult": 2.5,
+  "risk_reward_ratio": 0.6,
+  "break_even_win_rate": 62.5,
+  "metrics": {
+    "total_trades": 811,
+    "winning_trades": 495,
+    "losing_trades": 316,
+    "win_rate": 61.035758323057955,
+    "total_pnl": -4559.609361987684,
+    "total_pnl_pct": -45.59609361987684,
+    "avg_win": 112.34881752509207,
+    "avg_loss": 190.41858872439323,
+    "profit_factor": 0.9242240810245774,
+    "sharpe_ratio": -0.037369818809013036,
+    "max_drawdown": -58.54568301464336,
+    "largest_win": 153.61396592888778,
+    "largest_loss": -259.8636256963685
+  },
+  "validation": {
+    "actual_win_rate": 61.035758323057955,
+    "break_even_win_rate": 62.5,
+    "is_profitable": false,
+    "break_even_exceeded": false
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "timestamp": "2025-11-12T21:30:42.350425",
+  "model_name": "V8_Bearish_Enhanced",
+  "total_features": 28,
+  "new_features": 7,
+  "training_samples": 8937,
+  "positive_samples": 7311,
+  "negative_samples": 1626,
+  "fold_results": [
+    {
+      "fold": 1,
+      "train_score": 0.8284182305630027,
+      "test_score": 0.47817327065144394,
+      "train_samples": 1492,
+      "test_samples": 1489
+    },
+    {
+      "fold": 2,
+      "train_score": 0.7306273062730627,
+      "test_score": 0.5439892545332438,
+      "train_samples": 2981,
+      "test_samples": 1489
+    },
+    {
+      "fold": 3,
+      "train_score": 0.6939597315436241,
+      "test_score": 0.6783075889858966,
+      "train_samples": 4470,
+      "test_samples": 1489
+    },
+    {
+      "fold": 4,
+      "train_score": 0.6925658667561672,
+      "test_score": 0.47750167897918067,
+      "train_samples": 5959,
+      "test_samples": 1489
+    },
+    {
+      "fold": 5,
+      "train_score": 0.6435284640171858,
+      "test_score": 0.7649429147078576,
+      "train_samples": 7448,
+      "test_samples": 1489
+    }
+  ],
+  "feature_list": [
+    "Price_Below_SMA20",
+    "Price_Below_SMA50",
+    "Price_Below_SMA200",
+    "EMA12_Below_EMA26",
+    "RSI_14",
+    "RSI_21",
+    "MACD_Below_Signal",
+    "MACD_Hist_Negative",
+    "Price_Below_BB_Lower",
+    "Price_Near_BB_Upper",
+    "ATR_14",
+    "NATR_14",
+    "Minus_DI_Above_Plus_DI",
+    "ADX_Strong",
+    "Volume_Ratio",
+    "Volume_Below_MA",
+    "Volume_Trend_Down",
+    "OBV_Below_Signal",
+    "MFI_14",
+    "MFI_Below_50",
+    "Stoch_Below_50",
+    "RSI_Divergence_Bearish",
+    "RSI_Overbought_Reversal",
+    "Exhaustion_Pattern_Bullish",
+    "Support_Breakout",
+    "Price_Near_Resistance",
+    "ROC_Negative",
+    "CCI_Overbought"
+  ],
+  "top_10_features": [
+    {
+      "feature": "MFI_14",
+      "importance": 0.05452027916908264
+    },
+    {
+      "feature": "ATR_14",
+      "importance": 0.05172229930758476
+    },
+    {
+      "feature": "Stoch_Below_50",
+      "importance": 0.05118808150291443
+    },
+    {
+      "feature": "NATR_14",
+      "importance": 0.048516422510147095
+    },
+    {
+      "feature": "MACD_Hist_Negative",
+      "importance": 0.048003457486629486
+    },
+    {
+      "feature": "Price_Near_Resistance",
+      "importance": 0.047287266701459885
+    },
+    {
+      "feature": "Volume_Ratio",
+      "importance": 0.043013330549001694
+    },
+    {
+      "feature": "RSI_21",
+      "importance": 0.04228012636303902
+    },
+    {
+      "feature": "Price_Below_SMA200",
+      "importance": 0.04155347868800163
+    },
+    {
+      "feature": "CCI_Overbought",
+      "importance": 0.041018519550561905
+    }
+  ]
+}

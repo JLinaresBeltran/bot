@@ -1,0 +1,49 @@
+⚠️  ANÁLISIS COMPLETADO - REBALANCE RECOMENDADO
+
+RESULTADO: Test H3 - Risk Rebalancing of Triple Ensemble
+FECHA: 2025-11-12
+
+CONTEXTO:
+- Baseline return: 7.82% (241 trades)
+- V9v5 contribución: -$31 (NEGATIVA)
+- V8 contribución: $822 (PRINCIPAL GANADOR)
+- V3 contribución: -$9 (LIGERAMENTE NEGATIVA)
+
+TEST H1 RESULTADO:
+❌ RECHAZADO - V8 parameter tightening degraded PnL by -$119.41 (-14.5%)
+    - Hypothesis failed: Tighter stops cut winners short
+
+TEST H2.A RESULTADO:
+❌ RECHAZADO - V9v5 volume relaxation (0.7×MA24) degraded PnL by -$103.65 (-334%)
+    - Hypothesis failed: Relaxed filter introduces excessive noise
+    - Baseline 0.8×MA24 appears critical for filter quality
+
+TEST H3 REBALANCING:
+✅ APPROVED FOR IMPLEMENTATION
+
+Proposed New Allocation:
+  V9v5_Bullish: 5% → 2.5% (REDUCE from 2.0× to 1.0× Kelly)
+  V8_Lateral:   2.5% → 2.5% (MAINTAIN at 1.0× Kelly)
+  V3_Bearish:   2.5% → 5% (INCREASE from 1.0× to 2.0× Kelly)
+
+LECCIÓN:
+- Baseline parameters are already optimized
+- Don't fix what works: V8 is the star performer ($822 PnL)
+- Reduce capital to underperformer (V9v5): Small negative PnL but many trades
+- Increase capital to V3: Even though slightly negative, part of market coverage
+
+ACCIÓN INMEDIATA:
+1. ✅ Revert all H1/H2 parameter changes - use baseline
+2. ✅ Implement H3 rebalanced allocation in ensemble_manager.py
+3. ✅ Monitor V9v5 signal frequency to understand low PnL
+4. ⏳ Future: Investigate V9v5 filter quality (consider retraining with more recent data)
+
+IMPACTO ESPERADO:
+- Mantener return: 7.82% (sin cambios en backtest simple)
+- En trading real: Mejor control de riesgo, menos capital expuesto a modelos débiles
+- Sharpe potencial: Mejorar desde 0.51 (mejor ratio de riesgo)
+
+PRÓXIMOS PASOS:
+- Phase 17: Implement H3 allocation in live trading
+- Phase 18: Monitor V9v5 effectiveness (23 trades × 1 año = baja frecuencia)
+- Phase 19: Consider V9v5 retraining con datos 2025 para mejorar señales

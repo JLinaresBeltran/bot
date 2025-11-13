@@ -1,0 +1,37 @@
+{
+  "model": "V3_Bearish",
+  "training_time": 3.8362979888916016,
+  "num_features": 79,
+  "fold_metrics": [
+    {
+      "fold": 0,
+      "train_acc": 0.9655172413793104,
+      "val_acc": 0.7260869565217392,
+      "best_iteration": 21
+    },
+    {
+      "fold": 1,
+      "train_acc": 0.9437229437229437,
+      "val_acc": 0.3695652173913043,
+      "best_iteration": 0
+    },
+    {
+      "fold": 2,
+      "train_acc": 0.9104046242774566,
+      "val_acc": 0.5804347826086956,
+      "best_iteration": 40
+    },
+    {
+      "fold": 3,
+      "train_acc": 0.8823210412147505,
+      "val_acc": 0.45217391304347826,
+      "best_iteration": 9
+    },
+    {
+      "fold": 4,
+      "train_acc": 0.8763020833333334,
+      "val_acc": 0.35,
+      "best_iteration": 0
+    }
+  ]
+}

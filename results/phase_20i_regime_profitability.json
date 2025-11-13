@@ -1,0 +1,93 @@
+{
+  "analysis_date": "2025-11-12T17:09:28.746364",
+  "test_period": "2024-11-21 02:00:00 to 2025-11-11 02:00:00",
+  "total_trades": 273,
+  "regime_analysis": {
+    "Bullish": {
+      "num_trades": 122,
+      "total_pnl": 857.53,
+      "pnl_per_trade": 7.03,
+      "win_rate": 45.08,
+      "sharpe_ratio": 1.75,
+      "avg_return_pct": 22.4
+    },
+    "Lateral": {
+      "num_trades": 53,
+      "total_pnl": 450.74,
+      "pnl_per_trade": 8.5,
+      "win_rate": 43.4,
+      "sharpe_ratio": 1.76,
+      "avg_return_pct": 27.57
+    },
+    "Bearish": {
+      "num_trades": 98,
+      "total_pnl": 821.61,
+      "pnl_per_trade": 8.38,
+      "win_rate": 42.86,
+      "sharpe_ratio": 0.92,
+      "avg_return_pct": 18.48
+    }
+  },
+  "model_regime_analysis": {
+    "Bullish_V8_Lateral": {
+      "regime": "Bullish",
+      "model": "V8_Lateral",
+      "num_trades": 101,
+      "win_rate": 44.554455445544555,
+      "total_pnl": 870.02,
+      "pnl_per_trade": 8.614059405940594,
+      "avg_return": 27.540345970828135,
+      "sharpe": 1.9696569223764304
+    },
+    "Bullish_V9v5_Bullish": {
+      "regime": "Bullish",
+      "model": "V9v5_Bullish",
+      "num_trades": 21,
+      "win_rate": 47.61904761904761,
+      "total_pnl": -12.490000000000236,
+      "pnl_per_trade": -0.594761904761916,
+      "avg_return": -2.328287016675738,
+      "sharpe": -0.5245475874253102
+    },
+    "Lateral_V8_Lateral": {
+      "regime": "Lateral",
+      "model": "V8_Lateral",
+      "num_trades": 51,
+      "win_rate": 45.09803921568628,
+      "total_pnl": 469.33000000000175,
+      "pnl_per_trade": 9.202549019607877,
+      "avg_return": 29.516337123356013,
+      "sharpe": 1.8270807624385041
+    },
+    "Lateral_V9v5_Bullish": {
+      "regime": "Lateral",
+      "model": "V9v5_Bullish",
+      "num_trades": 2,
+      "win_rate": 0.0,
+      "total_pnl": -18.5900000000006,
+      "pnl_per_trade": -9.2950000000003,
+      "avg_return": -22.171950928505236,
+      "sharpe": -37.09063674705244
+    },
+    "Bearish_V3_Bearish": {
+      "regime": "Bearish",
+      "model": "V3_Bearish",
+      "num_trades": 52,
+      "win_rate": 40.38461538461539,
+      "total_pnl": 464.83000000000015,
+      "pnl_per_trade": 8.939038461538464,
+      "avg_return": 21.21584166200088,
+      "sharpe": 0.9370931443227442
+    },
+    "Bearish_V8_Lateral": {
+      "regime": "Bearish",
+      "model": "V8_Lateral",
+      "num_trades": 46,
+      "win_rate": 45.65217391304348,
+      "total_pnl": 356.7799999999991,
+      "pnl_per_trade": 7.75608695652172,
+      "avg_return": 15.391022083731592,
+      "sharpe": 0.8781098639292102
+    }
+  }
+}

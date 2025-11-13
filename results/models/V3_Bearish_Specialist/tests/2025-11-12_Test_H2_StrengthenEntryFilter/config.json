@@ -1,0 +1,18 @@
+{
+  "test_name": "H2 - Strengthen V3 Entry Filter",
+  "date": "2025-11-12",
+  "hypothesis": "Improve V3 profitability by strengthening entry criteria to only trade high-quality bearish setups. Replace weak ADX filter with stronger requirements.",
+  "implementation": {
+    "previous_filter": "ADX > 25 AND Price < EMA200",
+    "new_filter": "ADX > 30 AND Price < EMA200 AND (MACD < 0 OR RSI < 35)",
+    "rationale": "ADX > 25 identifies weak downtrends that often bounce. ADX > 30 requires strong downtrend. MACD < 0 OR RSI < 35 adds bearish confirmation to avoid false entries.",
+    "change_type": "Entry Filter Strengthening"
+  },
+  "expected_impact": {
+    "v3_sample_reduction": "From ~4330 (baseline) to ~2800 (-35%)",
+    "v3_trade_reduction": "From 66 (baseline) to ~40-50 trades",
+    "v3_win_rate": "Improve from 28.8% to 40-50% (higher quality entries)",
+    "v3_pnl": "Improve from -$9 to +$200-300 (profitability via quality)",
+    "ensemble_return": "Improve from 7.82% to >8.5%"
+  }
+}

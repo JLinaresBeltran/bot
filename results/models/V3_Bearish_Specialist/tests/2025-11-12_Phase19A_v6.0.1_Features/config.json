@@ -1,0 +1,61 @@
+{
+  "test_name": "Phase 19A - Integración de Features Avanzados v6.0.1",
+  "phase": "Phase 19A",
+  "date": "2025-11-12",
+  "objective": "Integrar 6 features adicionales del modelo v6.0.1 Bitcoin en V3 Bearish Specialist para mejorar entry quality y win rate",
+
+  "implementation": {
+    "base_model": "V3_Bearish_Specialist (86 features baseline)",
+    "new_features_added": 6,
+    "total_features": 98,
+    "feature_selection": "SelectKBest(k=30)"
+  },
+
+  "new_features": {
+    "exhaustion_detection": {
+      "count": 4,
+      "features": [
+        "bearish_exhaustion: RSI < 30 AND RSI.diff() > 0 AND Volume < MA24",
+        "bullish_exhaustion: RSI > 70 AND RSI.diff() < 0 AND Volume < MA24",
+        "momentum_decay: MACD_hist - MA10(MACD_hist) / STD(MACD_hist)",
+        "volatility_expansion: ATR / MA20(ATR)"
+      ],
+      "purpose": "Detect reversal signals and trend exhaustion"
+    },
+    "multi_indicator_alignment": {
+      "count": 2,
+      "features": [
+        "bullish_alignment: Count of 5 bullish signals (range 0-5)",
+        "alignment_strength: Weighted composite of indicator divergences (0-1 ranked)"
+      ],
+      "purpose": "Measure confidence of market direction through multi-indicator consensus"
+    }
+  },
+
+  "training_parameters": {
+    "data_file": "eth_futures_1h_master_dataset.csv",
+    "train_period": "2023-11-09 to 2024-11-12 (730 days)",
+    "test_period": "2024-11-12 to 2025-11-12 (365 days)",
+    "timeframe": "1-hour",
+    "asset": "ETH/USDT",
+    "market": "Bearish (SHORT positions only)"
+  },
+
+  "validation": {
+    "method": "TimeSeriesSplit (5 folds)",
+    "signal_type": "SHORT entries for Price < EMA200 AND ADX > 25",
+    "triple_barrier": "TP=2.0×ATR, SL=1.0×ATR, Time=24 candles",
+    "early_exits": "88% (sobrevendido extremo, caída ADX, divergencias)"
+  },
+
+  "expected_improvements": {
+    "win_rate_baseline": "41.7% (Phase 18 result)",
+    "win_rate_target": "> 42.0%",
+    "sharpe_baseline": 1.06,
+    "sharpe_target": "> 1.06",
+    "pnl_baseline": 702,
+    "pnl_target": "> 702"
+  },
+
+  "hypothesis": "Adding exhaustion detection and multi-indicator alignment features from v6.0.1 will improve V3 entry quality by identifying stronger bearish reversals and avoiding false breakdowns in weak trends."
+}

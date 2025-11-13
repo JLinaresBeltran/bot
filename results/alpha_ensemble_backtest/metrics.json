@@ -3,41 +3,41 @@
   "period": "2024-11-12 02:00:00 to 2025-11-12 01:00:00",
   "candles": 8760,
   "capital": 10000,
-  "total_trades": 162,
-  "winning_trades": 80,
-  "losing_trades": 82,
-  "win_rate": 49.382716049382715,
-  "total_pnl": 1210.769999999997,
-  "final_capital": 11210.769999999997,
-  "return_pct": 12.10769999999997,
-  "avg_pnl": 7.473888888888871,
-  "sharpe_ratio": 0.7797119554030749,
-  "max_drawdown": -13.033828989515161,
-  "profit_factor": 1.1440465129006192,
-  "regime_changes": 273,
+  "total_trades": 273,
+  "winning_trades": 120,
+  "losing_trades": 153,
+  "win_rate": 43.956043956043956,
+  "total_pnl": 2129.88,
+  "final_capital": 12129.880000000001,
+  "return_pct": 21.2988,
+  "avg_pnl": 7.801758241758242,
+  "sharpe_ratio": 1.5607044095220093,
+  "max_drawdown": -5.155846858661342,
+  "profit_factor": 1.2818252188238095,
+  "regime_changes": 835,
   "model_stats": {
-    "V5": {
-      "trades": 33,
-      "win_rate": 48.484848484848484,
-      "total_pnl": 1063.8399999999995,
-      "avg_pnl": 32.23757575757574
+    "V9v5_Bullish": {
+      "trades": 23,
+      "win_rate": 43.47826086956522,
+      "total_pnl": -31.080000000000837,
+      "avg_pnl": -1.3513043478261233
     },
-    "V9v5": {
-      "trades": 5,
-      "win_rate": 80.0,
-      "total_pnl": -21.460000000000946,
-      "avg_pnl": -4.292000000000189
+    "V8_Lateral": {
+      "trades": 198,
+      "win_rate": 44.94949494949495,
+      "total_pnl": 1696.1300000000008,
+      "avg_pnl": 8.566313131313136
     },
-    "V8": {
-      "trades": 124,
-      "win_rate": 48.38709677419355,
-      "total_pnl": 168.3899999999985,
-      "avg_pnl": 1.3579838709677299
+    "V3_Bearish": {
+      "trades": 52,
+      "win_rate": 40.38461538461539,
+      "total_pnl": 464.83000000000015,
+      "avg_pnl": 8.939038461538464
     }
   },
   "signal_counts": {
-    "V5": 33,
-    "V9v5": 5,
-    "V8": 124
+    "V9v5_Bullish": 23,
+    "V8_Lateral": 198,
+    "V3_Bearish": 52
   }
 }

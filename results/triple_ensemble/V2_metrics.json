@@ -1,0 +1,37 @@
+{
+  "model": "V2",
+  "training_time": 3.53916597366333,
+  "num_features": 79,
+  "fold_metrics": [
+    {
+      "fold": 0,
+      "train_acc": 0.8723404255319149,
+      "val_acc": 0.7954545454545454,
+      "best_iteration": 60
+    },
+    {
+      "fold": 1,
+      "train_acc": 0.8351648351648352,
+      "val_acc": 0.5227272727272727,
+      "best_iteration": 6
+    },
+    {
+      "fold": 2,
+      "train_acc": 0.9111111111111111,
+      "val_acc": 0.25,
+      "best_iteration": 0
+    },
+    {
+      "fold": 3,
+      "train_acc": 0.9329608938547486,
+      "val_acc": 0.6136363636363636,
+      "best_iteration": 160
+    },
+    {
+      "fold": 4,
+      "train_acc": 0.9551569506726457,
+      "val_acc": 0.5227272727272727,
+      "best_iteration": 63
+    }
+  ]
+}

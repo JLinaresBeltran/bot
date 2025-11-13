@@ -1,0 +1,19 @@
+{
+  "total_trades": 315,
+  "winning_trades": 126,
+  "losing_trades": 189,
+  "win_rate": 40.0,
+  "total_pnl": 2203.0599999999986,
+  "total_pnl_pct": 22.030599999999986,
+  "avg_win": 77.07603174603173,
+  "avg_loss": -39.72761904761905,
+  "profit_factor": 1.2934080218205448,
+  "sharpe_ratio": 1.187733866074325,
+  "max_drawdown": -128.039097474149,
+  "largest_win": 320.78999999999996,
+  "largest_loss": -330.5,
+  "tsl_activations": 158,
+  "tsl_breakeven_exits": 62,
+  "timestamp": "2025-11-12 21:50:54.264274",
+  "strategy": "Triple_Ensemble_with_TSL_to_Breakeven"
+}
